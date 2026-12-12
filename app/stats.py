@@ -224,18 +224,21 @@ def fact_table(stats: dict) -> list[dict]:
     """Numbered facts the brief writer must cite. n = postings behind the fact."""
     n = stats["postings_relevant"]
     rec, sal, emp = stats["recency"], stats["salary"], stats["employers"]
+    volume = {
+        "key": "demand.volume",
+        "n": n,
+        "fact": f"{n} relevant unique postings ({stats['postings_fetched']} fetched, "
+        f"{stats['postings_excluded_as_irrelevant']} excluded as other roles).",
+    }
+    if n == 0:  # nothing else can be said about an empty sample
+        return [volume]
     facts = [
-        {
-            "key": "demand.volume",
-            "n": n,
-            "fact": f"{n} relevant unique postings ({stats['postings_fetched']} fetched, "
-            f"{stats['postings_excluded_as_irrelevant']} excluded as other roles).",
-        },
+        volume,
         {
             "key": "demand.recency",
             "n": rec["with_date"],
-            "fact": f"{rec['posted_last_7_days']} of {rec['with_date']} dated postings were posted in the last 7 days; "
-            f"median age {rec['median_days_old']} days.",
+            "fact": f"{rec['posted_last_7_days']} of {rec['with_date']} dated postings were posted in the last 7 days"
+            + (f"; median age {rec['median_days_old']} days." if rec["median_days_old"] is not None else "."),
         },
         {
             "key": "competition.employers",
@@ -316,7 +319,8 @@ def outlook_rating(stats: dict) -> tuple[str, str]:
     # A small sample from an unbroadened search only lowers confidence, not the rating.
     if s["relevant_postings"] < SCARCE_POSTINGS and s["search_broadened"]:
         return "Hard to fill", (
-            f"Only {s['relevant_postings']} relevant postings even after broadening: a niche "
+            f"{'No' if s['relevant_postings'] == 0 else 'Only ' + str(s['relevant_postings'])} relevant postings "
+            "even after broadening: a niche "
             "role or small market, so expect a thin candidate pool and a long search."
         )
     if s["fresh_share"] >= HOT_FRESH and s["employers"] >= HOT_EMPLOYERS and s["senior_share"] >= HOT_SENIOR:

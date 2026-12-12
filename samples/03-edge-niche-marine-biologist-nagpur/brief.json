@@ -3,7 +3,7 @@
   "insights": [
     {
       "category": "demand",
-      "finding": "1 relevant unique postings (1 fetched, 0 excluded as other roles).",
+      "finding": "1 relevant unique postings (5 fetched, 4 excluded as other roles).",
       "evidence_key": "demand.volume",
       "evidence_postings": 1,
       "confidence": "Low"
@@ -45,7 +45,7 @@
     }
   ],
   "recommendations": {
-    "job_title": "ICAR-CMFRI Mumbai Young Professional-I Walk-in Recruitment 2026 - 2 Posts",
+    "job_title": "Marine Biologist",
     "salary_band_low": null,
     "salary_band_high": null,
     "currency": "INR",
@@ -63,13 +63,13 @@
   },
   "role": "Marine Biologist",
   "location": "Nagpur",
-  "generated_at": "2026-12-12T16:38:38+00:00",
+  "generated_at": "2026-12-12T17:01:55+00:00",
   "run_notes": {
     "questions_asked": [],
     "assumptions": [
-      "Assumed seniority: any",
-      "Assumed work mode: any",
-      "Currency INR based on location"
+      "Seniority defaulted to any",
+      "Work mode defaulted to any",
+      "Currency INR derived from location's currency"
     ],
     "searches": [
       {
@@ -79,7 +79,7 @@
         "pages": 2,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
+        "cached": true,
         "error": null
       },
       {
@@ -89,24 +89,24 @@
         "pages": 1,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
+        "cached": true,
         "error": null
       },
       {
         "round": 1,
-        "query": "Marine Scientist in Nagpur",
+        "query": "Fisheries Scientist in Nagpur",
         "date_posted": "month",
         "pages": 1,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
+        "cached": true,
         "error": null
       },
       {
         "round": 2,
         "query": "Marine Biologist in Nagpur",
         "date_posted": "all",
-        "pages": 2,
+        "pages": 1,
         "returned": 0,
         "new_unique": 0,
         "cached": true,
@@ -119,17 +119,7 @@
         "pages": 1,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
-        "error": null
-      },
-      {
-        "round": 2,
-        "query": "Marine Scientist in Nagpur",
-        "date_posted": "all",
-        "pages": 1,
-        "returned": 0,
-        "new_unique": 0,
-        "cached": false,
+        "cached": true,
         "error": null
       },
       {
@@ -139,7 +129,7 @@
         "pages": 1,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
+        "cached": true,
         "error": null
       },
       {
@@ -149,17 +139,27 @@
         "pages": 1,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
+        "cached": true,
+        "error": null
+      },
+      {
+        "round": 2,
+        "query": "Environmental Scientist in Nagpur",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": true,
         "error": null
       },
       {
         "round": 3,
         "query": "Marine Biologist in Maharashtra",
         "date_posted": "all",
-        "pages": 1,
+        "pages": 2,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
+        "cached": true,
         "error": null
       },
       {
@@ -169,17 +169,7 @@
         "pages": 1,
         "returned": 0,
         "new_unique": 0,
-        "cached": false,
-        "error": null
-      },
-      {
-        "round": 3,
-        "query": "Marine Scientist in Maharashtra",
-        "date_posted": "all",
-        "pages": 1,
-        "returned": 0,
-        "new_unique": 0,
-        "cached": false,
+        "cached": true,
         "error": null
       },
       {
@@ -189,20 +179,40 @@
         "pages": 1,
         "returned": 1,
         "new_unique": 1,
+        "cached": true,
+        "error": null
+      },
+      {
+        "round": 3,
+        "query": "Limnologist in Maharashtra",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 3,
+        "query": "Environmental Scientist in Maharashtra",
+        "date_posted": "all",
+        "pages": 2,
+        "returned": 5,
+        "new_unique": 4,
         "cached": false,
         "error": null
       }
     ],
-    "postings_fetched": 1,
-    "postings_analysed": 1,
+    "postings_fetched": 5,
+    "postings_analysed": 5,
     "postings_relevant": 1,
     "broaden_retries": [
-      "Retry 1: only 0 relevant postings; broadened to Nagpur, titles ['Marine Biologist', 'Aquatic Ecologist', 'Marine Scientist', 'Fisheries Scientist', 'Limnologist'], date_posted=all. Expanded the date posted to all and added closely related aquatic titles like fisheries scientist and limnologist to capture any relevant inland water biology postings.",
-      "Retry 2: only 0 relevant postings; broadened to Maharashtra, titles ['Marine Biologist', 'Aquatic Ecologist', 'Marine Scientist', 'Fisheries Scientist', 'Limnologist'], date_posted=all. Widened the location from Nagpur city to Maharashtra state since marine and aquatic biology roles are non-existent in Nagpur."
+      "Retry 1: only 0 relevant postings; broadened to Nagpur, titles ['Marine Biologist', 'Aquatic Ecologist', 'Fisheries Scientist', 'Limnologist', 'Environmental Scientist'], date_posted=all. Expanded the date_posted window to all time and added Limnologist and Environmental Scientist titles to capture broader aquatic and environmental roles locally.",
+      "Retry 2: only 0 relevant postings; broadened to Maharashtra, titles ['Marine Biologist', 'Aquatic Ecologist', 'Fisheries Scientist', 'Limnologist', 'Environmental Scientist'], date_posted=all. Widened the location from Nagpur city to Maharashtra state to capture relevant aquatic and environmental research positions."
     ],
-    "api_credits_used": 12,
+    "api_credits_used": 3,
     "llm_calls": {
-      "gemini:gemini-2.5-flash": 19
+      "gemini:gemini-2.5-flash": 21
     },
     "errors": [],
     "data_caveats": [
@@ -213,9 +223,9 @@
     ]
   },
   "stats": {
-    "postings_fetched": 1,
+    "postings_fetched": 5,
     "postings_relevant": 1,
-    "postings_excluded_as_irrelevant": 0,
+    "postings_excluded_as_irrelevant": 4,
     "recency": {
       "with_date": 1,
       "median_days_old": 6,
@@ -272,6 +282,7 @@
     "seniority": {
       "entry": 1
     },
-    "postings_analysed_by_llm": 1
+    "postings_analysed_by_llm": 5,
+    "search_broadened": true
   }
 }

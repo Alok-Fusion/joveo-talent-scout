@@ -53,7 +53,15 @@ def _tracked(name: str, runnable: Runnable) -> Runnable:
 
 
 def _chain(pairs: list[tuple[BaseChatModel, Runnable]]) -> Runnable:
-    first, *rest = [_tracked(_name(m), r).with_retry(stop_after_attempt=2) for m, r in pairs]
+    tracked = [_tracked(_name(m), r) for m, r in pairs]
+    # Earlier models fail fast so the fallback takes over quickly. The last model has
+    # nothing behind it, so it waits out per-minute rate limits: 5s, 10s, 20s, 30s (~65s).
+    *early, last = tracked
+    early = [r.with_retry(stop_after_attempt=2) for r in early]
+    last = last.with_retry(
+        stop_after_attempt=5, wait_exponential_jitter=True, exponential_jitter_params={"initial": 5, "max": 30}
+    )
+    first, *rest = [*early, last]
     return first.with_fallbacks(rest) if rest else first
 
 

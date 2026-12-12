@@ -159,7 +159,7 @@ def _fallback_draft(stats: dict, facts: list[dict], req) -> MarketBriefDraft:
     sal = stats["salary"]
     return MarketBriefDraft(
         summary=(
-            f"Only {n} relevant postings were found for {req.role} in {req.location}; "
+            f"{'No' if n == 0 else f'Only {n}'} relevant postings were found for {req.role} in {req.location}; "
             "this is too little evidence for a reliable market read."
             if n < config.MIN_POSTINGS
             else f"{n} relevant postings were found for {req.role} in {req.location}. "
@@ -345,8 +345,8 @@ def render_markdown(b: MarketBrief) -> str:
         )
     lines.append(f"- Pay disclosed in {sal['share_disclosing_pay_pct']}% of postings")
     lines.append(f"- Posted in last 7 days: {s['recency']['posted_last_7_days']} of {s['recency']['with_date']}")
-    lines.append("- Top employers: " + ", ".join(f"{e} ({c})" for e, c in s["employers"]["top"][:5]))
-    lines.append("- Top skills: " + ", ".join(f"{k} ({c})" for k, c, _ in s["skills"][:10]))
+    lines.append("- Top employers: " + (", ".join(f"{e} ({c})" for e, c in s["employers"]["top"][:5]) or "none"))
+    lines.append("- Top skills: " + (", ".join(f"{k} ({c})" for k, c, _ in s["skills"][:10]) or "none"))
     lines += ["", "## Run notes"]
     if rn.questions_asked:
         lines.append("**Questions asked**")

@@ -28,5 +28,101 @@
       "currency": "INR",
       "period": "month"
     }
+  },
+  {
+    "relevant": false,
+    "id": "elk3SU5zQlNTMkNydlo3aEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZazFOYnpkaVR6UTFRa2RvZUdreFoyaHBkVjgwWVhoM2VuRlhTa1JWTlZjME1qTTRURTlIUzNsNk1tZEVRWGgxYURsWVFuYzVhMWhYUVRGa2FVWnJWbUZZY2pkZlNGcG9XR3czWDB0Qk1tRklWa3ByV0RsaFgxUllUamhaYkZWb1gxa3pia2RGTFdvd2NrSm9lRnBqZEV0VFkySnNWMVY1YjNKdE1XUTNVRVZKY0MxeWIyVVNGeTFJTUdSaFgybFdUWE54VTNObFRWQTNjRk4wTUZFNEdpSkJTRTR3UlRkR2VXeFdiR1JUTlRCRE9HbENNek10VEhSTFVuQkJaV2d3VmpKMzplNmE1NDU1OA",
+    "title": "Editor, Environmental Science",
+    "employer": "Cactus Communications Pvt. Ltd.",
+    "city": null,
+    "state": null,
+    "country": null,
+    "is_remote": false,
+    "posted_at": "2026-12-07T00:00:00Z",
+    "publisher": "JobLeads",
+    "employment_type": null,
+    "apply_link": "https://www.jobleads.com/in/job/editor-environmental-science--maharashtra--e11fc37258668d7c94ef6ca8bd3ef177f",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_period": null,
+    "salary_currency": null,
+    "source_query": "Environmental Scientist in Maharashtra",
+    "skills": [],
+    "pay_in_text": null
+  },
+  {
+    "relevant": false,
+    "id": "cnFlZUExVC1QSHNuME1rc0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZWGgyZVVGeFYwZHdjVTFCV0dOZmNXbHpaMFl0TWw5MU16Tktja2hmYURsMGR5MXVkMlF5ZUhCT1QxUlZMVFkwYmtWVVdXbEJkbmhQVjJkUE1YTTNSVXRrWTJKcWNtUnlZMXAxUlc1U1pFbFhSREJHUm1KVFNGRlhkSGRoZDBGRVJXNURlRXBsWlRaVk4yNDBiWFpOY21oQmRqSnRXWGhJY0Y5SWNXMW9ha00zV21KelozZ1NGeTFJTUdSaFgybFdUWE54VTNObFRWQTNjRk4wTUZFNEdpSkJTRTR3UlRkR1ZFVndhVU10TjA1TVRFdG9kSE5ITW5kNk1HMVRNR04xVlRkUjpkMGM3NDNjYg",
+    "title": "Environment Assistant",
+    "employer": "E-TECKH",
+    "city": null,
+    "state": "Maharashtra",
+    "country": "IN",
+    "is_remote": false,
+    "posted_at": null,
+    "publisher": "SimplyHired",
+    "employment_type": null,
+    "apply_link": "https://www.simplyhired.co.in/job/WeQeiY_f-5N9iUvTAD5eBJ9ILCpLZhmudfUhA2ZG8y-yxn4ZT6vF0Q",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_period": null,
+    "salary_currency": null,
+    "source_query": "Environmental Scientist in Maharashtra",
+    "skills": [
+      "Environmental Science"
+    ],
+    "pay_in_text": {
+      "min": 10000.0,
+      "max": 15000.0,
+      "currency": "INR",
+      "period": "month"
+    }
+  },
+  {
+    "relevant": false,
+    "id": "V3lEcTY5MlEwcl9wUlN6UkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVTR5WXpoVFdUTjVjelppYzIxUGFGcHlkR0o2UVVOV1UwaGpObkYzYUVKQlpUaDRjbWN6ZG1jM01HcEJlRFY1TlZNMWJETlJTa2h2ZUhKUVFWZHpiVU5ZZG1SVFgwRmtOSEZVWVdkUVJWOUlhVkUxZDFOQlZscEZUelEzU0VGc1VsVlVSbUpxV1U5eVQySmZiRVZ5YUhOZmJuWk9ZWEJ0T0hKV1RHaEVlVlJHV2pkcGJqRVNGeTFJTUdSaFgybFdUWE54VTNObFRWQTNjRk4wTUZFNEdpSkJTRTR3UlRkR2NURkRPRXBOWTJ4clVXbHJVRTVTVG1aR2RtMUlabkZ5WDJ4bjo5ZjY1YjU1Nw",
+    "title": "Environmental Science Teaching Faculty",
+    "employer": "Fuzentrix Education",
+    "city": "Nashik",
+    "state": "Maharashtra",
+    "country": "IN",
+    "is_remote": false,
+    "posted_at": "2026-12-08T00:00:00Z",
+    "publisher": "JobLeads",
+    "employment_type": null,
+    "apply_link": "https://www.jobleads.com/in/job/environmental-science-teaching-faculty--nashik--e9d69e9b822112a5602549b6ea25f0bd3",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_period": null,
+    "salary_currency": null,
+    "source_query": "Environmental Scientist in Maharashtra",
+    "skills": [
+      "Environmental Science",
+      "Environmental Engineering"
+    ],
+    "pay_in_text": null
+  },
+  {
+    "relevant": false,
+    "id": "NlZhaWVyU3U0Q0kzYjBkYUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXVGg0YmxVMmRIaEJWbVYyZG1GR1lXNVdNMHhCVTFaSlpERklhV0ZCVmsxUU0xcFBRbmRKV2w5UVp6RktUM1p4U3pOQmF6QnVTMjVGTWpsMk0yVnZUSFJ1WVdoZk0yWlpjMHA2VDJWc1dUaDRjVlpWYmxoVlpFUjFZWEZTVVZSUVVHaHJjMmhpUjFoblRXcEZiV0Z6V0RBM1V6ZGtjelZGWkZSUGIwcDVUWGRrY1d0RVYzb1NGeTFJTUdSaFgybFdUWE54VTNObFRWQTNjRk4wTUZFNEdpSkJTRTR3UlRkR04xOHlOblZzY1ZGd1JWOXZVV3hpT1Zoa2MwVTFXVkkwU1hCbjpmYTFhNGY1Yg",
+    "title": "Graduate Environmental Scientist",
+    "employer": "Stantec",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "country": "IN",
+    "is_remote": false,
+    "posted_at": "2026-12-01T00:00:00Z",
+    "publisher": "Sign In",
+    "employment_type": null,
+    "apply_link": "https://hdhl.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/1009123",
+    "salary_min": null,
+    "salary_max": null,
+    "salary_period": null,
+    "salary_currency": null,
+    "source_query": "Environmental Scientist in Maharashtra",
+    "skills": [
+      "Environmental Science"
+    ],
+    "pay_in_text": null
   }
 ]

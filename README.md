@@ -139,7 +139,7 @@ ruff check app tests
 |---|---|---|
 | [01-clear-data-analyst-bangalore](samples/01-clear-data-analyst-bangalore/brief.md) | Data Analyst, Bangalore | Clear request, goes straight through. 37 relevant of 54 fetched (Business Analyst and other neighbouring roles are now excluded), SQL and Power BI each in 32%, rated Competitive. Only 2 postings state pay, so no band is given |
 | [02-ambiguous-engineer-texas](samples/02-ambiguous-engineer-texas/brief.md) | Engineer, Texas | Clarifying pause with 2 questions (discipline; whole state or a city), answered "Software" / "Austin". 31 relevant postings, Java in 36%, band $182.8k–$200.2k from 6 postings that state pay |
-| [03-edge-niche-marine-biologist-nagpur](samples/03-edge-niche-marine-biologist-nagpur/brief.md) | Marine Biologist, Nagpur | Edge case: almost no postings. Broadens, hits the per-run credit budget, and says the evidence is thin. Rated Hard to fill |
+| [03-edge-niche-marine-biologist-nagpur](samples/03-edge-niche-marine-biologist-nagpur/brief.md) | Marine Biologist, Nagpur | Edge case: almost no postings. Broadens twice (all dates, extra titles, then Maharashtra), finds 1 relevant posting of 5, and says the evidence is too thin. No salary band from 1 data point; rated Hard to fill |
 
 ## Design decisions
 
