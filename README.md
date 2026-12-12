@@ -225,7 +225,7 @@ tests/              offline tests (graph routing, pauses, edge cases, stats)
 - **The title-match relevance** used for the "enough postings?" decision is strict: it needs every core word of a planned title, so it can undercount and trigger broadening that isn't needed.
 - **Memory doesn't persist across restarts.** `MemorySaver` and `InMemoryStore` live in the server process, so paused runs and saved preferences are lost on restart. A Postgres or SQLite checkpointer and store would fix that.
 - **Free-tier limits:** JSearch allows 200 requests a month, and each run is capped at 12. Very large markets are sampled, not counted in full.
-- **Employer names aren't merged.** "ABB" and "Abb India Limited" count as two employers, so the distinct-employer count runs slightly high.
+- **Employer names aren't merged.** The raw Bangalore results had both "ABB" and "Abb India Limited". Both were excluded as other roles, so no sample is affected, but such a pair would count as two employers.
 - **Prose can miscount.** Tables, tags and counts come from code, but the summary sentences are model text. The prompt forbids regrouping or recounting facts; nothing yet checks the prose automatically.
 - **The web UI has no login.** The user id for remembered preferences is a random id kept in the browser.
 
