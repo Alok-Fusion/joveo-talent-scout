@@ -7,7 +7,7 @@ the raw API JSON, so a second jobs provider only needs its own `from_*` mapper.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel
 
@@ -15,8 +15,19 @@ from app.config import DESCRIPTION_CHARS
 
 # JSearch gives no salary currency, so it is inferred from the posting's country.
 COUNTRY_CURRENCY = {
-    "IN": "INR", "US": "USD", "GB": "GBP", "CA": "CAD", "AU": "AUD", "SG": "SGD",
-    "AE": "AED", "DE": "EUR", "FR": "EUR", "NL": "EUR", "IE": "EUR", "ES": "EUR", "IT": "EUR",
+    "IN": "INR",
+    "US": "USD",
+    "GB": "GBP",
+    "CA": "CAD",
+    "AU": "AUD",
+    "SG": "SGD",
+    "AE": "AED",
+    "DE": "EUR",
+    "FR": "EUR",
+    "NL": "EUR",
+    "IE": "EUR",
+    "ES": "EUR",
+    "IT": "EUR",
 }
 
 PERIODS = {"YEAR": "year", "MONTH": "month", "WEEK": "week", "DAY": "day", "HOUR": "hour"}
@@ -146,15 +157,35 @@ def requirements_excerpt(description: str, limit: int) -> str:
         return text
     m = _REQ_HEADINGS.search(text, 200)  # skip a heading-like word in the first line
     start = max(0, m.start() - 100) if m else 0
-    excerpt = text[start:start + limit]
+    excerpt = text[start : start + limit]
     if len(excerpt) < limit and start:  # requirements near the end: pad with the opening
         excerpt = text[: limit - len(excerpt)] + " ... " + excerpt
     return excerpt
 
 
 _FILLER = {
-    "senior", "sr", "junior", "jr", "lead", "principal", "staff", "associate", "assistant",
-    "i", "ii", "iii", "iv", "intern", "trainee", "head", "of", "and", "the", "a", "in", "for",
+    "senior",
+    "sr",
+    "junior",
+    "jr",
+    "lead",
+    "principal",
+    "staff",
+    "associate",
+    "assistant",
+    "i",
+    "ii",
+    "iii",
+    "iv",
+    "intern",
+    "trainee",
+    "head",
+    "of",
+    "and",
+    "the",
+    "a",
+    "in",
+    "for",
 }
 
 
@@ -172,6 +203,6 @@ def is_relevant(title: str, variants: list[str]) -> bool:
 def days_old(p: Posting, now: datetime | None = None) -> int | None:
     if not p.posted_at:
         return None
-    now = now or datetime.now(timezone.utc)
-    posted = p.posted_at if p.posted_at.tzinfo else p.posted_at.replace(tzinfo=timezone.utc)
+    now = now or datetime.now(UTC)
+    posted = p.posted_at if p.posted_at.tzinfo else p.posted_at.replace(tzinfo=UTC)
     return max(0, (now - posted).days)

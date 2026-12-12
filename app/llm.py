@@ -8,10 +8,12 @@ Two failure cases are covered for every call:
 
 from __future__ import annotations
 
+import threading
+from collections import Counter
 from functools import lru_cache
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableLambda
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_groq import ChatGroq
 
@@ -24,24 +26,52 @@ def _models() -> list[BaseChatModel]:
     if config.GROQ_API_KEY:
         models.append(ChatGroq(model=config.GROQ_MODEL, temperature=0, max_retries=1, timeout=90))
     if config.GEMINI_API_KEY:
-        models.append(
-            ChatGoogleGenerativeAI(model=config.GEMINI_MODEL, temperature=0, max_retries=1, timeout=120)
-        )
+        models.append(ChatGoogleGenerativeAI(model=config.GEMINI_MODEL, temperature=0, max_retries=1, timeout=120))
     if not models:
         raise RuntimeError("Set GROQ_API_KEY and/or GEMINI_API_KEY in .env")
     return models
 
 
-def _chain(runnables: list[Runnable]) -> Runnable:
-    first, *rest = [r.with_retry(stop_after_attempt=2) for r in runnables]
+# Successful calls per model in this process, so a brief can say when the fallback
+# answered. Snapshot at the start of a run, diff at the end (see analysis.write_brief).
+USAGE: Counter = Counter()
+_LOCK = threading.Lock()
+
+
+def _name(model: BaseChatModel) -> str:
+    return "groq:" + config.GROQ_MODEL if isinstance(model, ChatGroq) else "gemini:" + config.GEMINI_MODEL
+
+
+def _tracked(name: str, runnable: Runnable) -> Runnable:
+    def call(x, config=None):
+        out = runnable.invoke(x, config)
+        with _LOCK:
+            USAGE[name] += 1
+        return out
+
+    return RunnableLambda(call, name=name)
+
+
+def _chain(pairs: list[tuple[BaseChatModel, Runnable]]) -> Runnable:
+    first, *rest = [_tracked(_name(m), r).with_retry(stop_after_attempt=2) for m, r in pairs]
     return first.with_fallbacks(rest) if rest else first
+
+
+def usage_snapshot() -> dict[str, int]:
+    with _LOCK:
+        return dict(USAGE)
+
+
+def usage_since(start: dict[str, int]) -> dict[str, int]:
+    now = usage_snapshot()
+    return {k: v - start.get(k, 0) for k, v in now.items() if v - start.get(k, 0)}
 
 
 def structured(schema) -> Runnable:
     """A runnable that returns an instance of the Pydantic `schema`."""
-    return _chain([m.with_structured_output(schema) for m in _models()])
+    return _chain([(m, m.with_structured_output(schema)) for m in _models()])
 
 
 def with_tools(tools: list) -> Runnable:
     """A runnable whose AIMessage may contain tool calls for `tools`."""
-    return _chain([m.bind_tools(tools) for m in _models()])
+    return _chain([(m, m.bind_tools(tools)) for m in _models()])

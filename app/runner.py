@@ -7,7 +7,8 @@ resumes on the same thread_id) and an InMemoryStore (preferences across runs).
 from __future__ import annotations
 
 import uuid
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 from langgraph.types import Command
 
@@ -26,8 +27,11 @@ def describe(node: str, update: dict | None) -> str:
     if node == "intake":
         r = u.get("request")
         where = f"{r.role} in {r.location}" if r else "the request"
-        return f"Understood {where}: " + ("clear, planning the search" if u.get("is_clear") else
-                                          f"needs {len(u.get('pending_questions', []))} clarifying question(s)")
+        return f"Understood {where}: " + (
+            "clear, planning the search"
+            if u.get("is_clear")
+            else f"needs {len(u.get('pending_questions', []))} clarifying question(s)"
+        )
     if node == "clarify":
         return "Answers recorded, re-reading the request"
     if node == "plan_search":
@@ -42,8 +46,10 @@ def describe(node: str, update: dict | None) -> str:
             if s.get("error"):
                 line += f" [error handled: {s['error']}]"
             lines.append(line)
-        return (f"Fetch round {u.get('fetch_rounds')}: {'; '.join(lines) or 'no new searches'} -> "
-                f"{len(u.get('postings', []))} unique, {u.get('relevant_count', 0)} relevant by title")
+        return (
+            f"Fetch round {u.get('fetch_rounds')}: {'; '.join(lines) or 'no new searches'} -> "
+            f"{len(u.get('postings', []))} unique, {u.get('relevant_count', 0)} relevant by title"
+        )
     if node == "broaden":
         return (u.get("broaden_notes") or ["Broadening the search"])[0]
     if node == "analyse_batch":
@@ -52,16 +58,34 @@ def describe(node: str, update: dict | None) -> str:
         return f"Analysed a batch of {len(u.get('batch_results', []))} postings"
     if node == "merge_stats":
         s = u.get("stats", {})
-        return f"Computed stats: {s.get('postings_relevant', 0)} relevant postings, " \
-               f"{s.get('salary', {}).get('postings_with_pay', 0)} with pay"
+        return (
+            f"Computed stats: {s.get('postings_relevant', 0)} relevant postings, "
+            f"{s.get('salary', {}).get('postings_with_pay', 0)} with pay"
+        )
     if node == "write_brief":
         return "Brief written"
     return node
 
 
+def _explain(exc: Exception) -> str:
+    """Readable error. with_fallbacks re-raises the PRIMARY model's error after every model failed."""
+    text = f"{type(exc).__name__}: {exc}"
+    if "429" in text or "RateLimit" in text or "RESOURCE_EXHAUSTED" in text:
+        return (
+            "Every model is rate-limited right now (Groq first, then the Gemini fallback): the free-tier "
+            "quota is used up. Wait a few minutes or use other API keys; the run's state is kept. "
+            f"Detail: {text[:200]}"
+        )
+    return text
+
+
 def stream_run(
-    *, thread_id: str | None = None, request: str | None = None, user_id: str = "default",
-    review_plan: bool = False, resume: Any = None,
+    *,
+    thread_id: str | None = None,
+    request: str | None = None,
+    user_id: str = "default",
+    review_plan: bool = False,
+    resume: Any = None,
 ) -> Iterator[dict]:
     """Start (request=...) or resume (resume=...) a run. Yields event dicts:
 
@@ -84,7 +108,7 @@ def stream_run(
                     continue
                 yield {"type": "progress", "node": node, "message": describe(node, update)}
     except Exception as exc:  # keep the server alive and tell the user
-        yield {"type": "error", "message": f"{type(exc).__name__}: {exc}"}
+        yield {"type": "error", "message": _explain(exc)}
         return
 
     state = GRAPH.get_state(_cfg(thread_id))
@@ -92,8 +116,7 @@ def stream_run(
         yield {"type": "interrupt", **state.interrupts[0].value}
         return
     values = state.values
-    yield {"type": "done", "brief": values["brief"].model_dump(mode="json"),
-           "markdown": values["brief_markdown"]}
+    yield {"type": "done", "brief": values["brief"].model_dump(mode="json"), "markdown": values["brief_markdown"]}
 
 
 def final_state(thread_id: str) -> dict:

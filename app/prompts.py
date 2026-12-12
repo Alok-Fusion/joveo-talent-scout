@@ -19,6 +19,7 @@ Decide if the request is CLEAR enough to search job postings for:
   defaults and list them as assumptions: seniority "any", work_mode "any",
   salary_period "year", currency = the saved preference if there is one, else the
   location's currency. Set stated_currency only if the user explicitly named a currency.
+  If you used a saved preference, add the assumption "Currency <X> from your saved preference".
 
 If unclear, write 1-3 short questions, each offering concrete options, e.g.
 "Which kind of engineer: software, civil, mechanical, electrical, or other?".
@@ -39,9 +40,13 @@ Rules:
 - title_variants: 2-4 titles employers really post for this role (main title first).
   Each variant must use DIFFERENT words, not just a seniority prefix: "Junior Data
   Analyst" adds nothing to "Data Analyst" (the search already returns all levels).
-  Good: "Data Analyst", "Business Data Analyst", "Analytics Analyst". Put a seniority
-  word only in the main title, and only if the user set seniority. Do not drift to
-  other roles (a Data Analyst plan must not include "Data Scientist").
+  Good: "Data Analyst", "Data Analytics Specialist", "Reporting Analyst". Put a seniority
+  word only in the main title, and only if the user set seniority.
+- Every variant must be the SAME job under another name, never a neighbouring role
+  with different day-to-day work. Data Analyst must not include Business Analyst
+  (requirements/process work), Data Scientist or Data Engineer. Software Engineer must
+  not include QA, DevOps or IT Support. When unsure, leave the variant out: fewer,
+  exact titles beat more, loose ones.
 - location: the city or region as it would be typed into a job search.
 - date_posted: "month". target_postings: 40-80 for common roles, 20-40 for niche ones.
 - remote_only only if the user asked for remote work.
@@ -83,9 +88,13 @@ ANALYSE = """You extract facts from job postings for a market analysis of: {role
 (seniority wanted: {seniority}).
 
 For EVERY posting below return one entry with its exact posting_id:
-- relevant: true if the job is this role (same job family; any seniority unless one was
-  requested). Recruiter spam, unrelated roles (e.g. Data Scientist for a Data Analyst
-  search, sales roles for an engineer search) -> false.
+- relevant: true only if the job's main day-to-day work IS this role (any seniority
+  unless one was requested). Judge by the duties in the text, not by the search that
+  found it or a keyword in the title. Neighbouring roles are false: for Data Analyst,
+  a Business Analyst gathering requirements, a Data Scientist building models or a
+  Data Engineer building pipelines is false; for Software Engineer, QA, DevOps or IT
+  support is false. Recruiter spam or unrelated roles are false. If a title says
+  "Business/Data Analyst" and the duties are mostly SQL, reporting and dashboards, true.
 - skills: up to 15 concrete skills/tools/certifications the posting asks for, in
   canonical form ("PostgreSQL" not "Postgres", "Power BI", "Excel", "AWS").
   No vague traits ("hard-working"). List each skill once.
@@ -119,10 +128,9 @@ Write:
   (usually P25-P75, or median-P75 if the market is competitive) in {currency} per
   {period}, or null if fewer than {min_pay} postings state pay; 3-6 top skills to lead the JD with, taken
   from the skills facts, most requested first; a short rationale.
-- hiring_outlook: exactly one of Favourable / Competitive / Hard to fill, with a
-  one-line reason that quotes at least two signal numbers (not the definition):
-  Favourable = few employers competing, steady volume, pay at market;
-  Competitive = many employers chasing the same profile, fresh postings;
-  Hard to fill = very few postings for a specialised skill set, or a premium-pay niche.
+- hiring_outlook: the rating has already been decided by fixed rules from the signals:
+  rating = "{rating}" (rule's reason: {rule_reason}). Use exactly that rating. Write a
+  one-line reason in your own words that quotes at least two of the signal numbers,
+  and keep the summary consistent with it.
 Leave evidence_postings and confidence at their defaults; code fills them.
 """

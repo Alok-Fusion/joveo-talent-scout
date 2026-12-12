@@ -1,72 +1,11 @@
 """Phase 3 tests: graph routing, both pauses and the broaden loop, fully offline.
 The LLM and the jobs API are replaced by fakes, so these test OUR graph logic."""
 
-import itertools
-
-import pytest
 from langchain_core.messages import AIMessage
 from langgraph.types import Command
 
-from app import analysis, config, graph, jobs_api
-from app.postings import from_jsearch
-from app.schemas import HiringRequest, IntakeAssessment, SearchPlan
-
-REQ = HiringRequest(role="Software Engineer", location="Austin, Texas", country_code="us",
-                    location_scope="city", currency="USD")
-PLAN = SearchPlan(title_variants=["Software Engineer", "Software Developer"], location="Austin, Texas",
-                  country_code="us", target_postings=40, rationale="test")
-
-
-class FakeStructured:
-    def __init__(self, outputs):
-        self.outputs = outputs
-
-    def invoke(self, prompt):
-        return self.outputs(prompt)
-
-
-@pytest.fixture
-def fakes(monkeypatch):
-    calls = {"intake": 0, "plan": 0, "search": 0}
-
-    def outputs_for(schema):
-        def out(prompt):
-            if schema is IntakeAssessment:
-                calls["intake"] += 1
-                clear = "software" in prompt.lower().split("clarifying q&a so far:")[1].split("\n")[0]
-                return IntakeAssessment(request=REQ, is_clear=clear,
-                                        questions=[] if clear else ["Which kind of engineer?"],
-                                        assumptions=["currency USD"])
-            if schema is SearchPlan:
-                calls["plan"] += 1
-                return PLAN
-            raise RuntimeError(f"no fake for {schema.__name__}")  # analysis -> handled fallbacks
-        return FakeStructured(out)
-
-    monkeypatch.setattr(graph, "structured", outputs_for)
-    monkeypatch.setattr(analysis, "structured", outputs_for)
-    rounds = itertools.count(1)
-    # Fake tool-calling model: one search on its first turn of each round, then it stops.
-    monkeypatch.setattr(graph, "with_tools", lambda tools: FakeStructured(
-        lambda msgs: AIMessage(content="", tool_calls=[
-            {"name": "search_jobs", "id": "c1",
-             "args": {"query": f"Software Engineer in Austin round {next(rounds)}", "num_pages": 2}}])
-        if len(msgs) == 1 else AIMessage(content="done")))
-
-    ids = itertools.count()
-
-    def fake_search(query, country, date_posted="month", num_pages=1, remote_only=False):
-        calls["search"] += 1
-        jobs = [from_jsearch({"job_id": f"j{next(ids)}", "job_title": "Software Engineer",
-                              "employer_name": f"Co{next(ids)}", "job_city": "Austin"}) for n in range(5)]
-        return jobs, {"cached": False, "credits": num_pages, "raw_count": 5}
-
-    monkeypatch.setattr(jobs_api, "search", fake_search)
-    return calls
-
-
-def run(app, payload, tid):
-    return app.invoke(payload, {"configurable": {"thread_id": tid}})
+from app import config, graph
+from tests.helpers import PLAN, FakeStructured, run
 
 
 def test_ambiguous_request_pauses_then_resumes(fakes):
@@ -117,9 +56,16 @@ def test_budget_guard(fakes, monkeypatch):
 
 
 def test_repeated_query_is_not_refetched(fakes, monkeypatch):
-    monkeypatch.setattr(graph, "with_tools", lambda tools: FakeStructured(
-        lambda msgs: AIMessage(content="", tool_calls=[
-            {"name": "search_jobs", "id": "c", "args": {"query": "same query", "num_pages": 1}}])))
+    monkeypatch.setattr(
+        graph,
+        "with_tools",
+        lambda tools: FakeStructured(
+            lambda msgs: AIMessage(
+                content="",
+                tool_calls=[{"name": "search_jobs", "id": "c", "args": {"query": "same query", "num_pages": 1}}],
+            )
+        ),
+    )
     app = graph.build_graph()
     run(app, {"raw_request": "x", "user_id": "u"}, "t6")
     out = run(app, Command(resume="software"), "t6")

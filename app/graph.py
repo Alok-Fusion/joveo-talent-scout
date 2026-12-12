@@ -24,7 +24,6 @@ import json
 import uuid
 
 from langchain_core.messages import HumanMessage, ToolMessage
-
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
@@ -34,7 +33,7 @@ from langgraph.types import interrupt
 
 from app import config, prompts
 from app.analysis import analyse_batch, fan_out, merge_stats, write_brief
-from app.llm import structured, with_tools
+from app.llm import structured, usage_snapshot, with_tools
 from app.postings import Posting, dedupe, is_relevant
 from app.schemas import IntakeAssessment, SearchPlan
 from app.state import ScoutState
@@ -43,11 +42,25 @@ from app.tools import search_jobs
 MAX_CLARIFY_ROUNDS = 2
 
 # Our Pydantic models are stored in checkpoints; allow-list them explicitly.
-SERDE = JsonPlusSerializer(allowed_msgpack_modules=[
-    ("app.schemas", n) for n in ("HiringRequest", "SearchPlan", "IntakeAssessment",
-                                 "MarketBrief", "Insight", "Recommendations", "HiringOutlook",
-                                 "RunNotes", "BatchAnalysis", "PostingFacts", "SalaryMention")
-] + [("app.postings", "Posting")])
+SERDE = JsonPlusSerializer(
+    allowed_msgpack_modules=[
+        ("app.schemas", n)
+        for n in (
+            "HiringRequest",
+            "SearchPlan",
+            "IntakeAssessment",
+            "MarketBrief",
+            "Insight",
+            "Recommendations",
+            "HiringOutlook",
+            "RunNotes",
+            "BatchAnalysis",
+            "PostingFacts",
+            "SalaryMention",
+        )
+    ]
+    + [("app.postings", "Posting")]
+)
 PREFS_NS = "preferences"  # Store namespace: (PREFS_NS, user_id) -> {"currency": ...}
 
 
@@ -66,6 +79,9 @@ def _tried(state: ScoutState) -> list[str]:
 # ---------------------------------------------------------------- nodes
 def intake(state: ScoutState, *, store: BaseStore) -> dict:
     """Normalise the request and decide whether it is clear enough to search."""
+    # First pass of a run: remember the model-call counters, so the brief can report
+    # which model(s) answered during this run.
+    start = {} if state.get("llm_usage_start") is not None else {"llm_usage_start": usage_snapshot()}
     rounds = state.get("clarify_rounds", 0)
     result: IntakeAssessment = structured(IntakeAssessment).invoke(
         prompts.INTAKE.format(
@@ -83,6 +99,7 @@ def intake(state: ScoutState, *, store: BaseStore) -> dict:
         "request": result.request,
         "is_clear": is_clear,
         "pending_questions": [] if is_clear else result.questions[:3],
+        **start,
     }
     if is_clear:  # record assumptions once, on the final intake pass
         update["assumptions"] = result.assumptions
@@ -105,7 +122,7 @@ def clarify(state: ScoutState) -> dict:
     if isinstance(answers, str):  # one free-text reply covering all questions
         qa = [{"question": " / ".join(questions), "answer": answers.strip()}]
     else:
-        qa = [{"question": q, "answer": str(a).strip()} for q, a in zip(questions, answers)]
+        qa = [{"question": q, "answer": str(a).strip()} for q, a in zip(questions, answers, strict=False)]
     return {"qa": qa, "clarify_rounds": state.get("clarify_rounds", 0) + 1, "pending_questions": []}
 
 
@@ -130,8 +147,11 @@ def review_plan(state: ScoutState) -> dict:
     """
     reply = interrupt({"kind": "review_plan", "plan": state["plan"].model_dump()})
     if isinstance(reply, str):
-        reply = {"action": "approve"} if reply.strip().lower() in {"", "ok", "yes", "approve", "y"} \
+        reply = (
+            {"action": "approve"}
+            if reply.strip().lower() in {"", "ok", "yes", "approve", "y"}
             else {"action": "feedback", "text": reply}
+        )
     action = reply.get("action", "approve")
     if action == "edit":
         merged = {**state["plan"].model_dump(), **(reply.get("plan") or {})}
@@ -160,8 +180,7 @@ def fetch(state: ScoutState) -> dict:
     log, errors, dropped = [], [], state.get("duplicates_dropped", 0)
 
     def untried() -> list[str]:
-        return [t for t in plan.title_variants
-                if (f"{t} in {plan.location}".lower(), plan.date_posted) not in tried]
+        return [t for t in plan.title_variants if (f"{t} in {plan.location}".lower(), plan.date_posted) not in tried]
 
     def relevant_now() -> int:
         return sum(is_relevant(p.title, plan.title_variants) for p in postings)
@@ -180,28 +199,48 @@ def fetch(state: ScoutState) -> dict:
         if left <= 0:
             return "Skipped: the API credit budget for this run is used up. Stop searching."
         args["num_pages"] = max(1, min(int(args.get("num_pages") or 1), left))
-        msg = search_jobs.invoke({"type": "tool_call", "id": call.get("id") or str(uuid.uuid4()),
-                                  "name": "search_jobs", "args": args})
+        msg = search_jobs.invoke(
+            {"type": "tool_call", "id": call.get("id") or str(uuid.uuid4()), "name": "search_jobs", "args": args}
+        )
         art = msg.artifact
         tried.add(key)
         credits_used += art.get("credits", 0)
         new = [Posting(**p) for p in art["postings"]]
         postings, d = dedupe(postings, new)
         dropped += d
-        log.append({"round": rnd, "query": args["query"], "date_posted": plan.date_posted,
-                    "pages": args["num_pages"], "returned": len(new), "new_unique": len(new) - d,
-                    "cached": art.get("cached", False), "error": art.get("error")})
+        log.append(
+            {
+                "round": rnd,
+                "query": args["query"],
+                "date_posted": plan.date_posted,
+                "pages": args["num_pages"],
+                "returned": len(new),
+                "new_unique": len(new) - d,
+                "cached": art.get("cached", False),
+                "error": art.get("error"),
+            }
+        )
         if art.get("error"):
             errors.append(f"search '{args['query']}': {art['error']}")
-        return (f"{msg.content} {len(new) - d} were new. Unique relevant so far: {relevant_now()}. "
-                f"Credits left: {config.MAX_API_CALLS_PER_RUN - credits_used}. Not yet searched: {untried() or 'none'}.")
+        return (
+            f"{msg.content} {len(new) - d} were new. Unique relevant so far: {relevant_now()}. "
+            f"Credits left: {config.MAX_API_CALLS_PER_RUN - credits_used}. Not yet searched: {untried() or 'none'}."
+        )
 
     model = with_tools([search_jobs])
-    messages: list = [HumanMessage(prompts.FETCH.format(
-        plan=plan.model_dump_json(), round=rnd, tried=_tried(state) or "nothing yet",
-        untried=untried() or "none", relevant=relevant_now(), target=plan.target_postings,
-        credits_left=config.MAX_API_CALLS_PER_RUN - credits_used,
-    ))]
+    messages: list = [
+        HumanMessage(
+            prompts.FETCH.format(
+                plan=plan.model_dump_json(),
+                round=rnd,
+                tried=_tried(state) or "nothing yet",
+                untried=untried() or "none",
+                relevant=relevant_now(),
+                target=plan.target_postings,
+                credits_left=config.MAX_API_CALLS_PER_RUN - credits_used,
+            )
+        )
+    ]
     for turn in range(MAX_TOOL_TURNS):
         ai = model.invoke(messages)
         calls = [c for c in ai.tool_calls if c["name"] == "search_jobs"]
@@ -215,9 +254,15 @@ def fetch(state: ScoutState) -> dict:
         if credits_used >= config.MAX_API_CALLS_PER_RUN or relevant_now() >= plan.target_postings:
             break
 
-    return {"postings": postings, "relevant_count": relevant_now(), "fetch_rounds": rnd,
-            "credits_used": credits_used, "duplicates_dropped": dropped,
-            "search_log": log, "api_errors": errors}
+    return {
+        "postings": postings,
+        "relevant_count": relevant_now(),
+        "fetch_rounds": rnd,
+        "credits_used": credits_used,
+        "duplicates_dropped": dropped,
+        "search_log": log,
+        "api_errors": errors,
+    }
 
 
 def broaden(state: ScoutState) -> dict:
@@ -226,16 +271,22 @@ def broaden(state: ScoutState) -> dict:
     retry = state.get("fetch_rounds", 1)  # after fetch round 1 this is retry 1
     new: SearchPlan = structured(SearchPlan).invoke(
         prompts.BROADEN.format(
-            request=state["request"].model_dump_json(), plan=old.model_dump_json(),
-            tried=_tried(state), relevant=state.get("relevant_count", 0),
-            min_postings=config.MIN_POSTINGS, retry=retry, max_retries=config.MAX_BROADEN_RETRIES,
+            request=state["request"].model_dump_json(),
+            plan=old.model_dump_json(),
+            tried=_tried(state),
+            relevant=state.get("relevant_count", 0),
+            min_postings=config.MIN_POSTINGS,
+            retry=retry,
+            max_retries=config.MAX_BROADEN_RETRIES,
         )
     )
     # Keep earlier titles so postings already found stay "relevant".
     titles = list(dict.fromkeys(old.title_variants + new.title_variants))[:6]
     new = new.model_copy(update={"title_variants": titles})
-    note = (f"Retry {retry}: only {state.get('relevant_count', 0)} relevant postings; "
-            f"broadened to {new.location}, titles {titles}, date_posted={new.date_posted}. {new.rationale}")
+    note = (
+        f"Retry {retry}: only {state.get('relevant_count', 0)} relevant postings; "
+        f"broadened to {new.location}, titles {titles}, date_posted={new.date_posted}. {new.rationale}"
+    )
     return {"plan": new, "broaden_notes": [note]}
 
 

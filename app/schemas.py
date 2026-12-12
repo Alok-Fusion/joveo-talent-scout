@@ -18,7 +18,9 @@ class HiringRequest(BaseModel):
     )
     seniority: Literal["any", "entry", "mid", "senior", "lead"] = "any"
     work_mode: Literal["any", "onsite", "remote", "hybrid"] = "any"
-    currency: str = Field(description="ISO currency for pay figures, e.g. 'INR', 'USD'. Default: the location's currency.")
+    currency: str = Field(
+        description="ISO currency for pay figures, e.g. 'INR', 'USD'. Default: the location's currency."
+    )
     salary_period: Literal["year", "month", "hour"] = Field(
         default="year", description="Period to report pay in. Default 'year'."
     )
@@ -45,7 +47,8 @@ class IntakeAssessment(BaseModel):
         description="Defaults you filled in that the user did not state (e.g. currency, seniority=any).",
     )
     stated_currency: str | None = Field(
-        default=None, description="ISO currency ONLY if the user explicitly asked for one in the request or answers; else null."
+        default=None,
+        description="ISO currency ONLY if the user explicitly asked for one in the request or answers; else null.",
     )
 
 
@@ -53,7 +56,8 @@ class SearchPlan(BaseModel):
     """What to search for. The user may approve or edit this before fetching."""
 
     title_variants: list[str] = Field(
-        min_length=1, max_length=5,
+        min_length=1,
+        max_length=5,
         description="1-5 job titles employers actually use for this role, main title first.",
     )
     location: str = Field(description="Location to put in the search query, e.g. 'Bangalore'.")
@@ -80,7 +84,8 @@ class PostingFacts(BaseModel):
     posting_id: str
     relevant: bool = Field(description="True if this job is the requested role (same job family and level band).")
     skills: list[str] = Field(
-        default_factory=list, max_length=15,
+        default_factory=list,
+        max_length=15,
         description="Skills/tools the posting asks for, canonical names (PostgreSQL, Power BI, Python, Excel).",
     )
     salary: SalaryMention | None = Field(default=None, description="Only if pay is stated in the text; else null.")
@@ -107,7 +112,9 @@ class Recommendations(BaseModel):
     salary_band_high: float | None = Field(description="From the salary stats (e.g. P75); null if no pay data.")
     currency: str
     period: Literal["year", "month", "hour"]
-    top_skills: list[str] = Field(min_length=1, max_length=6, description="Skills to lead the JD with, most requested first.")
+    top_skills: list[str] = Field(
+        min_length=1, max_length=6, description="Skills to lead the JD with, most requested first."
+    )
     rationale: str = Field(description="One or two sentences on why.")
 
 
@@ -139,6 +146,7 @@ class RunNotes(BaseModel):
     postings_relevant: int
     broaden_retries: list[str]
     api_credits_used: int
+    llm_calls: dict = Field(default_factory=dict, description="Successful calls per model in this run.")
     errors: list[str]
     data_caveats: list[str]
 

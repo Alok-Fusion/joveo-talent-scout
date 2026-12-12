@@ -47,9 +47,7 @@ def _request(params: dict) -> dict:
             if resp.status_code == 200:
                 return resp.json()
             if resp.status_code in (401, 403):
-                raise JobsAPIError(
-                    f"HTTP {resp.status_code}: key rejected or not subscribed to JSearch"
-                )
+                raise JobsAPIError(f"HTTP {resp.status_code}: key rejected or not subscribed to JSearch")
             last_error = f"HTTP {resp.status_code}: {resp.text[:150]}"
             if resp.status_code not in RETRY_STATUSES:
                 raise JobsAPIError(last_error)
@@ -59,7 +57,7 @@ def _request(params: dict) -> dict:
                     time.sleep(wait)
                     continue
         if attempt < MAX_ATTEMPTS:
-            time.sleep(2 ** attempt)  # 2s, 4s
+            time.sleep(2**attempt)  # 2s, 4s
     raise JobsAPIError(f"gave up after {MAX_ATTEMPTS} attempts ({last_error})")
 
 
@@ -86,7 +84,8 @@ def search(
         params["work_from_home"] = "true"
 
     path = _cache_path(params)
-    if config.JOBS_USE_CACHE and path.exists():
+    fresh = path.exists() and (time.time() - path.stat().st_mtime) < config.JOBS_CACHE_HOURS * 3600
+    if config.JOBS_USE_CACHE and fresh:
         payload, cached = json.loads(path.read_text(encoding="utf-8")), True
     else:
         payload, cached = _request(params), False

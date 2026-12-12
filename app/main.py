@@ -36,8 +36,13 @@ def run(body: RunBody):
         raise HTTPException(400, "Type a hiring request, e.g. 'Data Analyst, Bangalore'.")
     if body.resume is not None and not body.thread_id:
         raise HTTPException(400, "thread_id is required to resume a run.")
-    events = stream_run(thread_id=body.thread_id, request=(body.request or "").strip(),
-                        user_id=body.user_id, review_plan=body.review_plan, resume=body.resume)
+    events = stream_run(
+        thread_id=body.thread_id,
+        request=(body.request or "").strip(),
+        user_id=body.user_id,
+        review_plan=body.review_plan,
+        resume=body.resume,
+    )
     return StreamingResponse((json.dumps(e) + "\n" for e in events), media_type="application/x-ndjson")
 
 

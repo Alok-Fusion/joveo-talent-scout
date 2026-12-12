@@ -10,9 +10,15 @@ from app.postings import dedupe, from_jsearch
 from app.tools import search_jobs
 
 RAW = {
-    "job_id": "a1", "job_title": "Data Analyst (M/F)", "employer_name": "Acme",
-    "job_city": "Bengaluru", "job_country": "IN", "job_posted_at_datetime_utc": "2026-12-07T00:00:00.000Z",
-    "job_min_salary": 900000, "job_max_salary": 600000, "job_salary_period": "YEAR",
+    "job_id": "a1",
+    "job_title": "Data Analyst (M/F)",
+    "employer_name": "Acme",
+    "job_city": "Bengaluru",
+    "job_country": "IN",
+    "job_posted_at_datetime_utc": "2026-12-07T00:00:00.000Z",
+    "job_min_salary": 900000,
+    "job_max_salary": 600000,
+    "job_salary_period": "YEAR",
     "job_description": "SQL, Power BI " * 500,
 }
 
@@ -42,9 +48,11 @@ def test_dedupe_by_id_and_by_title_employer_city():
 def test_tool_turns_api_error_into_message(monkeypatch):
     def boom(*a, **k):
         raise jobs_api.JobsAPIError("HTTP 429: rate limited")
+
     monkeypatch.setattr(jobs_api, "search", boom)
-    msg = search_jobs.invoke({"type": "tool_call", "id": "1", "name": "search_jobs",
-                              "args": {"query": "x in y", "country": "in"}})
+    msg = search_jobs.invoke(
+        {"type": "tool_call", "id": "1", "name": "search_jobs", "args": {"query": "x in y", "country": "in"}}
+    )
     assert "ERROR" in msg.content and msg.artifact["postings"] == [] and msg.artifact["error"]
 
 
@@ -70,3 +78,16 @@ def test_cache_replay_costs_no_credits(tmp_path, monkeypatch):
     monkeypatch.setattr(jobs_api, "_request", lambda p: pytest.fail("should not call API"))
     postings, meta = jobs_api.search("q", "IN")
     assert len(postings) == 1 and meta == {"cached": True, "credits": 0, "raw_count": 1}
+
+
+def test_stale_cache_is_refetched(tmp_path, monkeypatch):
+    import os
+
+    monkeypatch.setattr(config, "CACHE_DIR", tmp_path)
+    params = {"query": "q", "country": "in", "date_posted": "month", "num_pages": 1}
+    path = jobs_api._cache_path(params)
+    path.write_text(json.dumps({"data": {"jobs": []}}))
+    os.utime(path, (0, 0))  # pretend it was written in 1970
+    monkeypatch.setattr(jobs_api, "_request", lambda p: {"data": {"jobs": [RAW]}})
+    postings, meta = jobs_api.search("q", "in")
+    assert meta["cached"] is False and len(postings) == 1

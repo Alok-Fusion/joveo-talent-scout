@@ -2,11 +2,11 @@
   "request": "Engineer, Texas",
   "questions_and_answers": [
     {
-      "question": "Which engineering discipline are you hiring for? Options: software, civil, mechanical, electrical, chemical, or other.",
+      "question": "Which kind of engineer are you looking for, such as Software, Civil, Mechanical, or Electrical?",
       "answer": "Software"
     },
     {
-      "question": "Do you want candidates from a specific city in Texas (e.g., Austin, Dallas, Houston) or from anywhere in the state?",
+      "question": "Do you want to search the entire state of Texas or focus on a specific city like Austin, Dallas, or Houston?",
       "answer": "Austin"
     }
   ]

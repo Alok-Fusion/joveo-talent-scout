@@ -10,14 +10,14 @@
     },
     {
       "category": "demand",
-      "finding": "0 of 1 dated postings were posted in the last 7 days; median age 9 days.",
+      "finding": "1 of 1 dated postings were posted in the last 7 days; median age 6 days.",
       "evidence_key": "demand.recency",
       "evidence_postings": 1,
       "confidence": "Low"
     },
     {
       "category": "competition",
-      "finding": "1 distinct employers; top: Ellwell Glenton Personnel (1).",
+      "finding": "1 distinct employers; top: ICAR-Central Marine Fisheries Research Institute (CMFRI), Mumbai Regional Station (1).",
       "evidence_key": "competition.employers",
       "evidence_postings": 1,
       "confidence": "Low"
@@ -31,62 +31,64 @@
     },
     {
       "category": "compensation",
-      "finding": "0 of 1 postings (0.0%) state pay.",
+      "finding": "1 of 1 postings (100.0%) state pay.",
       "evidence_key": "compensation.disclosure",
       "evidence_postings": 1,
       "confidence": "Low"
     },
     {
-      "category": "skills",
-      "finding": "Statistical Analysis is requested in 1 of 1 postings (100.0%).",
-      "evidence_key": "skills.Statistical Analysis",
+      "category": "compensation",
+      "finding": "Pay (INR per year, 1 posting(s)): median 360,000, middle 50% 360,000-360,000, range 360,000-360,000.",
+      "evidence_key": "compensation.range",
       "evidence_postings": 1,
       "confidence": "Low"
     }
   ],
   "recommendations": {
-    "job_title": "Bayesian Inference & Telescope Operations Aquatic Biologist for Water Management",
+    "job_title": "ICAR-CMFRI Mumbai Young Professional-I Walk-in Recruitment 2026 - 2 Posts",
     "salary_band_low": null,
     "salary_band_high": null,
     "currency": "INR",
     "period": "year",
     "top_skills": [
-      "Statistical Analysis",
-      "Protocol Writing",
-      "Conference Presentation",
-      "Geographic Information Systems",
-      "Spectral Analysis"
+      "Zoology",
+      "Life Science",
+      "Fisheries"
     ],
     "rationale": "Generated from the computed statistics without the LLM."
   },
   "hiring_outlook": {
     "rating": "Hard to fill",
-    "reason": "Very few postings (1) suggests a niche or small market."
+    "reason": "Only 1 relevant postings even after broadening: a niche role or small market, so expect a thin candidate pool and a long search."
   },
   "role": "Marine Biologist",
   "location": "Nagpur",
-  "generated_at": "2026-12-12T16:05:57+00:00",
+  "generated_at": "2026-12-12T16:38:38+00:00",
   "run_notes": {
     "questions_asked": [],
-    "assumptions": [],
+    "assumptions": [
+      "Assumed seniority: any",
+      "Assumed work mode: any",
+      "Currency INR based on location"
+    ],
     "searches": [
       {
         "round": 1,
         "query": "Marine Biologist in Nagpur",
         "date_posted": "month",
-        "pages": 3,
+        "pages": 2,
         "returned": 0,
         "new_unique": 0,
-        "cached": true,
+        "cached": false,
         "error": null
       },
       {
         "round": 1,
-        "query": "Aquatic Biologist in Nagpur",
+        "query": "Aquatic Ecologist in Nagpur",
         "date_posted": "month",
-        "pages": 2,
-        "returned": 1,
-        "new_unique": 1,
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
         "cached": false,
         "error": null
       },
@@ -94,37 +96,7 @@
         "round": 1,
         "query": "Marine Scientist in Nagpur",
         "date_posted": "month",
-        "pages": 2,
-        "returned": 0,
-        "new_unique": 0,
-        "cached": false,
-        "error": null
-      },
-      {
-        "round": 1,
-        "query": "Oceanographer in Nagpur",
-        "date_posted": "month",
-        "pages": 2,
-        "returned": 0,
-        "new_unique": 0,
-        "cached": false,
-        "error": null
-      },
-      {
-        "round": 1,
-        "query": "Marine Biologist in India",
-        "date_posted": "month",
-        "pages": 3,
-        "returned": 0,
-        "new_unique": 0,
-        "cached": false,
-        "error": null
-      },
-      {
-        "round": 1,
-        "query": "Marine Biologist in Maharashtra",
-        "date_posted": "month",
-        "pages": 2,
+        "pages": 1,
         "returned": 0,
         "new_unique": 0,
         "cached": false,
@@ -132,11 +104,91 @@
       },
       {
         "round": 2,
-        "query": "Fisheries Biologist in Nagpur",
+        "query": "Marine Biologist in Nagpur",
+        "date_posted": "all",
+        "pages": 2,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": true,
+        "error": null
+      },
+      {
+        "round": 2,
+        "query": "Aquatic Ecologist in Nagpur",
         "date_posted": "all",
         "pages": 1,
         "returned": 0,
         "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 2,
+        "query": "Marine Scientist in Nagpur",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 2,
+        "query": "Fisheries Scientist in Nagpur",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 2,
+        "query": "Limnologist in Nagpur",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 3,
+        "query": "Marine Biologist in Maharashtra",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 3,
+        "query": "Aquatic Ecologist in Maharashtra",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 3,
+        "query": "Marine Scientist in Maharashtra",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 0,
+        "new_unique": 0,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 3,
+        "query": "Fisheries Scientist in Maharashtra",
+        "date_posted": "all",
+        "pages": 1,
+        "returned": 1,
+        "new_unique": 1,
         "cached": false,
         "error": null
       }
@@ -145,13 +197,17 @@
     "postings_analysed": 1,
     "postings_relevant": 1,
     "broaden_retries": [
-      "Retry 1: only 1 relevant postings; broadened to Nagpur, titles ['Marine Biologist', 'Aquatic Biologist', 'Marine Scientist', 'Oceanographer', 'Fisheries Biologist'], date_posted=all. Since city-level searches in Nagpur yielded very few results, the date_posted window was widened to \"all\" and an additional closely related title, \"Fisheries Biologist\", was added to capture more historical postings within the same aquatic research job family."
+      "Retry 1: only 0 relevant postings; broadened to Nagpur, titles ['Marine Biologist', 'Aquatic Ecologist', 'Marine Scientist', 'Fisheries Scientist', 'Limnologist'], date_posted=all. Expanded the date posted to all and added closely related aquatic titles like fisheries scientist and limnologist to capture any relevant inland water biology postings.",
+      "Retry 2: only 0 relevant postings; broadened to Maharashtra, titles ['Marine Biologist', 'Aquatic Ecologist', 'Marine Scientist', 'Fisheries Scientist', 'Limnologist'], date_posted=all. Widened the location from Nagpur city to Maharashtra state since marine and aquatic biology roles are non-existent in Nagpur."
     ],
     "api_credits_used": 12,
+    "llm_calls": {
+      "gemini:gemini-2.5-flash": 19
+    },
     "errors": [],
     "data_caveats": [
-      "Thin sample: only 1 relevant postings after 1 broadened retries; treat findings as directional.",
-      "Only 0 of 1 postings state pay: too few for a salary band, so none is recommended. Pay figures shown are directional only.",
+      "Thin sample: only 1 relevant postings after 2 broadened retries; treat findings as directional.",
+      "Only 1 of 1 postings state pay: too few for a salary band, so none is recommended. Pay figures shown are directional only.",
       "Some searches were replayed from the local cache of earlier identical API calls.",
       "Pay is annualised from hourly (x2080), daily (x260), weekly (x52) or monthly (x12) figures, using the midpoint of each posting's range. Currency comes from the posting's country when the API gives none."
     ]
@@ -162,54 +218,39 @@
     "postings_excluded_as_irrelevant": 0,
     "recency": {
       "with_date": 1,
-      "median_days_old": 9,
-      "posted_last_7_days": 0,
+      "median_days_old": 6,
+      "posted_last_7_days": 1,
       "posted_last_30_days": 1
     },
     "employers": {
       "distinct": 1,
       "top": [
         [
-          "Ellwell Glenton Personnel",
+          "ICAR-Central Marine Fisheries Research Institute (CMFRI), Mumbai Regional Station",
           1
         ]
       ]
     },
     "top_titles": [
       [
-        "Bayesian Inference & Telescope Operations Aquatic Biologist for Water Management",
+        "ICAR-CMFRI Mumbai Young Professional-I Walk-in Recruitment 2026 - 2 Posts",
         1
       ]
     ],
     "remote_share_pct": 0.0,
     "skills": [
       [
-        "Statistical Analysis",
+        "Zoology",
         1,
         100.0
       ],
       [
-        "Protocol Writing",
+        "Life Science",
         1,
         100.0
       ],
       [
-        "Conference Presentation",
-        1,
-        100.0
-      ],
-      [
-        "Geographic Information Systems",
-        1,
-        100.0
-      ],
-      [
-        "Spectral Analysis",
-        1,
-        100.0
-      ],
-      [
-        "Gene Sequencing",
+        "Fisheries",
         1,
         100.0
       ]
@@ -217,14 +258,19 @@
     "salary": {
       "currency": "INR",
       "period": "year",
-      "postings_with_pay": 0,
-      "share_disclosing_pay_pct": 0.0,
+      "postings_with_pay": 1,
+      "share_disclosing_pay_pct": 100.0,
       "sources": {
-        "none": 1
-      }
+        "text": 1
+      },
+      "p25": 360000,
+      "median": 360000,
+      "p75": 360000,
+      "min": 360000,
+      "max": 360000
     },
     "seniority": {
-      "unknown": 1
+      "entry": 1
     },
     "postings_analysed_by_llm": 1
   }

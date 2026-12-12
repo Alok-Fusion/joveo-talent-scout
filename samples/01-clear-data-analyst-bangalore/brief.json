@@ -1,82 +1,78 @@
 {
-  "summary": "Bangalore’s Data Analyst market shows strong activity with 70 unique postings, 46 of which were added in the past week. Employers are diverse, with 62 different companies competing, while only 7% of listings reveal salary, indicating limited pay transparency. The most sought‑after skills are SQL (38.6% of jobs) and Power BI (27.1%).",
+  "summary": "The talent market for Data Analyst roles in Bangalore features 37 unique postings across 33 distinct employers, with 23 postings published in the last 7 days. Pay transparency is quite thin as only 2 out of 37 postings disclose salary details.",
   "insights": [
     {
       "category": "demand",
-      "finding": "There are 70 unique Data Analyst postings in Bangalore.",
-      "evidence_key": "demand.volume",
-      "evidence_postings": 70,
-      "confidence": "High"
-    },
-    {
-      "category": "demand",
-      "finding": "46 of the 70 postings were published within the last week, with a median age of 5.0 days.",
+      "finding": "Out of 37 relevant unique postings, 23 dated postings were posted in the last 7 days with a median age of 5 days.",
       "evidence_key": "demand.recency",
-      "evidence_postings": 70,
-      "confidence": "High"
-    },
-    {
-      "category": "competition",
-      "finding": "62 distinct employers are hiring, with the most active employer posting only 3 roles.",
-      "evidence_key": "competition.employers",
-      "evidence_postings": 70,
+      "evidence_postings": 37,
       "confidence": "High"
     },
     {
       "category": "compensation",
-      "finding": "Only 5 postings (7.1%) disclose salary information.",
+      "finding": "Only 2 of 37 postings, representing 5.4% of the total, state pay.",
       "evidence_key": "compensation.disclosure",
-      "evidence_postings": 70,
+      "evidence_postings": 37,
       "confidence": "High"
     },
     {
       "category": "compensation",
-      "finding": "Among the disclosed salaries, the median pay is INR 500,000 per year, with the middle 50% ranging from INR 400,000 to INR 750,000.",
+      "finding": "For the 2 postings with pay data, the middle 50% range is 802,500 to 907,500 INR per year.",
       "evidence_key": "compensation.range",
-      "evidence_postings": 5,
+      "evidence_postings": 2,
       "confidence": "Low"
     },
     {
       "category": "skills",
-      "finding": "SQL is required in 27 postings (38.6%).",
+      "finding": "SQL is requested in 12 of 37 postings, making up 32.4% of the total.",
       "evidence_key": "skills.SQL",
-      "evidence_postings": 27,
+      "evidence_postings": 12,
       "confidence": "Medium"
     },
     {
       "category": "skills",
-      "finding": "Power BI appears in 19 postings (27.1%).",
+      "finding": "Power BI is requested in 12 of 37 postings, accounting for 32.4% of the total.",
       "evidence_key": "skills.Power BI",
-      "evidence_postings": 19,
+      "evidence_postings": 12,
       "confidence": "Medium"
+    },
+    {
+      "category": "competition",
+      "finding": "There are 33 distinct employers hiring among the 37 postings.",
+      "evidence_key": "competition.employers",
+      "evidence_postings": 37,
+      "confidence": "High"
     }
   ],
   "recommendations": {
     "job_title": "Data Analyst",
-    "salary_band_low": 400000.0,
-    "salary_band_high": 750000.0,
+    "salary_band_low": null,
+    "salary_band_high": null,
     "currency": "INR",
     "period": "year",
     "top_skills": [
       "SQL",
       "Power BI",
-      "Excel",
       "Python",
-      "Tableau",
-      "AWS"
+      "Excel",
+      "Tableau"
     ],
-    "rationale": "Salary range reflects disclosed market data and aligns with typical expectations for Data Analyst roles in Bangalore."
+    "rationale": "With only 2 postings providing compensation data, salary band numbers are omitted, and the job title reflects the most standard market demand paired with essential technical skills."
   },
   "hiring_outlook": {
     "rating": "Competitive",
-    "reason": "46 of 70 postings were published in the last 7 days and 62 distinct employers are competing for talent"
+    "reason": "With 33 employers competing for talent and 62% of the 37 postings fresh in the last week, hiring requires swift engagement."
   },
   "role": "Data Analyst",
   "location": "Bangalore",
-  "generated_at": "2026-12-12T16:08:01+00:00",
+  "generated_at": "2026-12-12T16:41:15+00:00",
   "run_notes": {
     "questions_asked": [],
-    "assumptions": [],
+    "assumptions": [
+      "Seniority set to any",
+      "Work mode set to any",
+      "Currency INR derived from location"
+    ],
     "searches": [
       {
         "round": 1,
@@ -90,86 +86,75 @@
       },
       {
         "round": 1,
-        "query": "Business Analyst in Bangalore",
+        "query": "Data Analytics Specialist in Bangalore",
         "date_posted": "month",
-        "pages": 3,
-        "returned": 28,
-        "new_unique": 28,
-        "cached": false,
+        "pages": 1,
+        "returned": 10,
+        "new_unique": 7,
+        "cached": true,
         "error": null
       },
       {
         "round": 1,
-        "query": "MIS Analyst in Bangalore",
+        "query": "Reporting Analyst in Bangalore",
         "date_posted": "month",
-        "pages": 2,
-        "returned": 11,
-        "new_unique": 9,
-        "cached": false,
+        "pages": 1,
+        "returned": 10,
+        "new_unique": 10,
+        "cached": true,
         "error": null
       },
       {
         "round": 1,
-        "query": "Data Reporting Analyst in Bangalore",
+        "query": "Business Intelligence Analyst in Bangalore",
         "date_posted": "month",
-        "pages": 2,
-        "returned": 19,
-        "new_unique": 16,
+        "pages": 1,
+        "returned": 10,
+        "new_unique": 10,
         "cached": false,
         "error": null
       }
     ],
-    "postings_fetched": 80,
-    "postings_analysed": 80,
-    "postings_relevant": 70,
+    "postings_fetched": 54,
+    "postings_analysed": 53,
+    "postings_relevant": 37,
     "broaden_retries": [],
-    "api_credits_used": 7,
+    "api_credits_used": 1,
+    "llm_calls": {
+      "gemini:gemini-2.5-flash": 13,
+      "groq:openai/gpt-oss-120b": 1
+    },
     "errors": [],
     "data_caveats": [
-      "Only 5 of 70 postings state pay; the salary band is indicative.",
+      "Only 2 of 37 postings state pay: too few for a salary band, so none is recommended. Pay figures shown are directional only.",
+      "1 postings were not analysed by the LLM; relevance fell back to title matching, no skills counted.",
       "Some searches were replayed from the local cache of earlier identical API calls.",
       "Pay is annualised from hourly (x2080), daily (x260), weekly (x52) or monthly (x12) figures, using the midpoint of each posting's range. Currency comes from the posting's country when the API gives none."
     ]
   },
   "stats": {
-    "postings_fetched": 80,
-    "postings_relevant": 70,
-    "postings_excluded_as_irrelevant": 10,
+    "postings_fetched": 54,
+    "postings_relevant": 37,
+    "postings_excluded_as_irrelevant": 17,
     "recency": {
-      "with_date": 70,
-      "median_days_old": 5.0,
-      "posted_last_7_days": 46,
-      "posted_last_30_days": 70
+      "with_date": 37,
+      "median_days_old": 5,
+      "posted_last_7_days": 23,
+      "posted_last_30_days": 37
     },
     "employers": {
-      "distinct": 62,
+      "distinct": 33,
       "top": [
         [
           "Labcorp",
           3
         ],
         [
-          "Danaher",
-          2
-        ],
-        [
-          "First Citizens India",
-          2
-        ],
-        [
           "Yash Technologies",
           2
         ],
         [
-          "Innova ESI",
-          2
-        ],
-        [
-          "Thermo Fisher Scientific",
-          2
-        ],
-        [
-          "ABB",
+          "Brillio",
           2
         ],
         [
@@ -181,7 +166,23 @@
           1
         ],
         [
+          "First Citizens India",
+          1
+        ],
+        [
           "whitefield careers",
+          1
+        ],
+        [
+          "Rockwell Automation",
+          1
+        ],
+        [
+          "AIRBUS INDIA PRIVATE LIMITED",
+          1
+        ],
+        [
+          "Capgemini",
           1
         ]
       ]
@@ -196,15 +197,15 @@
         1
       ],
       [
-        "Data Analyst",
-        1
-      ],
-      [
         "Lead Data Analyst – Enterprise Data & Analytics",
         1
       ],
       [
         "Business Analyst (Data Analysis)",
+        1
+      ],
+      [
+        "AI Data Analyst",
         1
       ]
     ],
@@ -212,101 +213,103 @@
     "skills": [
       [
         "SQL",
-        27,
-        38.6
+        12,
+        32.4
       ],
       [
         "Power BI",
-        19,
-        27.1
-      ],
-      [
-        "Excel",
-        17,
-        24.3
+        12,
+        32.4
       ],
       [
         "Python",
-        17,
-        24.3
+        8,
+        21.6
+      ],
+      [
+        "Excel",
+        7,
+        18.9
       ],
       [
         "Tableau",
-        7,
-        10.0
+        5,
+        13.5
       ],
       [
         "AWS",
-        6,
-        8.6
-      ],
-      [
-        "SAP",
-        5,
-        7.1
-      ],
-      [
-        "ETL",
-        4,
-        5.7
+        3,
+        8.1
       ],
       [
         "Azure",
-        4,
-        5.7
-      ],
-      [
-        "Azure DevOps",
-        4,
-        5.7
+        3,
+        8.1
       ],
       [
         "Snowflake",
-        3,
-        4.3
-      ],
-      [
-        "Workday",
-        3,
-        4.3
-      ],
-      [
-        "TensorFlow",
         2,
-        2.9
+        5.4
       ],
       [
-        "scikit-learn",
+        "SAP",
         2,
-        2.9
+        5.4
       ],
       [
-        "NumPy",
+        "Power Query",
         2,
-        2.9
+        5.4
+      ],
+      [
+        "Databricks",
+        1,
+        2.7
+      ],
+      [
+        "DAX",
+        1,
+        2.7
+      ],
+      [
+        "PostgreSQL",
+        1,
+        2.7
+      ],
+      [
+        "Word",
+        1,
+        2.7
+      ],
+      [
+        "Outlook",
+        1,
+        2.7
       ]
     ],
     "salary": {
       "currency": "INR",
       "period": "year",
-      "postings_with_pay": 5,
-      "share_disclosing_pay_pct": 7.1,
+      "postings_with_pay": 2,
+      "share_disclosing_pay_pct": 5.4,
       "sources": {
-        "none": 65,
-        "text": 5
+        "none": 35,
+        "text": 2
       },
-      "p25": 400000,
-      "median": 500000,
-      "p75": 750000,
-      "min": 330000,
+      "p25": 802500,
+      "median": 855000,
+      "p75": 907500,
+      "min": 750000,
       "max": 960000
     },
     "seniority": {
-      "entry": 12,
-      "unknown": 11,
-      "mid": 19,
-      "senior": 28
+      "entry": 5,
+      "unknown": 9,
+      "senior": 10,
+      "mid": 12,
+      "lead": 1
     },
-    "postings_analysed_by_llm": 80
+    "postings_analysed_by_llm": 53,
+    "search_broadened": false
   }
 }

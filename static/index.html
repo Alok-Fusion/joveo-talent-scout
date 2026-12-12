@@ -5,117 +5,321 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Talent Market Scout</title>
 <style>
-  :root { --ink:#1d2433; --muted:#5d6678; --line:#e3e6ee; --bg:#f6f7fb; --card:#fff; --accent:#3b4fd8;
-          --hi:#1f7a4d; --hi-bg:#e6f4ec; --med:#8a5a00; --med-bg:#fdf3dc; --low:#5d6678; --low-bg:#eef0f4;
-          --bad:#b3261e; --bad-bg:#fbe9e7; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
-  header { padding:20px 24px 8px; max-width:980px; margin:auto; }
-  h1 { margin:0; font-size:22px; } header p { margin:4px 0 0; color:var(--muted); }
-  main { max-width:980px; margin:auto; padding:8px 24px 48px; display:grid; gap:16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
-  .card h2 { margin:0 0 10px; font-size:16px; }
-  form.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  input[type=text], textarea, select { font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
-  input[type=text]:focus, textarea:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  #request { flex:1 1 320px; }
-  button { font:inherit; padding:9px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
-  button.ghost { background:#fff; color:var(--accent); }
-  button:disabled { opacity:.5; cursor:default; }
-  label.check { color:var(--muted); display:flex; gap:6px; align-items:center; }
-  .examples { margin-top:8px; color:var(--muted); font-size:13px; }
-  .examples a { color:var(--accent); cursor:pointer; margin-right:10px; }
-  #log { list-style:none; margin:0; padding:0; font-size:14px; }
-  #log li { padding:4px 0 4px 22px; position:relative; border-bottom:1px dashed var(--line); }
-  #log li::before { content:"✓"; position:absolute; left:2px; color:var(--hi); }
-  #log li.err::before { content:"!"; color:var(--bad); font-weight:700; }
-  #log li.wait::before { content:"…"; color:var(--muted); }
-  #log code { color:var(--muted); font-size:12px; margin-right:6px; }
-  .q { margin-bottom:12px; } .q label { display:block; font-weight:600; margin-bottom:4px; }
-  .q input { width:100%; }
-  .grid2 { display:grid; grid-template-columns:150px 1fr; gap:8px 12px; align-items:center; }
-  .hidden { display:none; }
-  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; }
-  .High, .Favourable { background:var(--hi-bg); color:var(--hi); }
-  .Medium, .Competitive { background:var(--med-bg); color:var(--med); }
-  .Low { background:var(--low-bg); color:var(--low); }
-  .Hard { background:var(--bad-bg); color:var(--bad); }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; font-size:13px; }
-  td.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .kv { display:grid; grid-template-columns:180px 1fr; gap:6px 12px; }
-  .kv div:nth-child(odd) { color:var(--muted); }
-  details { margin-top:10px; } summary { cursor:pointer; color:var(--accent); }
-  .notes li { margin-bottom:4px; }
-  .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  :root {
+    --ink:#161b2e; --muted:#5b647a; --faint:#8a93a8; --line:#e4e7f0; --bg:#f4f6fb; --card:#fff;
+    --accent:#4f46e5; --accent-2:#7c3aed; --accent-soft:#eef0ff;
+    --ok:#15803d; --ok-bg:#e7f6ec; --warn:#a16207; --warn-bg:#fdf4dc; --bad:#b91c1c; --bad-bg:#fdecec;
+    --low:#5b647a; --low-bg:#eef0f5; --pause:#d97706; --pause-bg:#fff4e0;
+    --radius:14px; --shadow:0 1px 2px rgba(22,27,46,.05), 0 4px 16px rgba(22,27,46,.06);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+
+  /* hero */
+  .hero { background:linear-gradient(120deg,#312e81 0%,#4f46e5 45%,#7c3aed 100%); color:#fff; padding:34px 0 84px; }
+  .hero h1 { margin:0; font-size:30px; letter-spacing:-.02em; }
+  .hero p { margin:6px 0 0; color:#dfe0ff; max-width:640px; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.14); color:#fff; }
+
+  /* search card overlapping the hero */
+  .search { margin-top:-56px; background:var(--card); border-radius:var(--radius); box-shadow:0 10px 30px rgba(49,46,129,.18); padding:18px; }
+  .search form { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .search input[type=text] { flex:1 1 340px; font:inherit; font-size:16px; padding:13px 15px; border:1.5px solid var(--line); border-radius:10px; }
+  .search input[type=text]:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+  .toggle { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:14px; cursor:pointer; user-select:none; }
+  .toggle input { width:16px; height:16px; accent-color:var(--accent); }
+  .btn { font:inherit; font-weight:600; padding:12px 20px; border-radius:10px; border:0; cursor:pointer;
+         background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:#fff; box-shadow:0 4px 12px rgba(79,70,229,.3); }
+  .btn:disabled { opacity:.55; cursor:default; box-shadow:none; }
+  .btn.ghost { background:#fff; color:var(--accent); border:1.5px solid var(--accent); box-shadow:none; }
+  .examples { margin-top:10px; font-size:13px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .chip { border:1px solid var(--line); background:#fafbff; padding:4px 11px; border-radius:999px; cursor:pointer; color:var(--ink); font:inherit; font-size:13px; }
+  .chip:hover { border-color:var(--accent); color:var(--accent); }
+
+  /* layout */
+  .grid { display:grid; grid-template-columns:400px 1fr; gap:20px; margin:22px 0 48px; align-items:start; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px 22px; }
+  .card + .card { margin-top:20px; }
+  .card h2 { margin:0 0 4px; font-size:16px; }
+  .card .sub { margin:0 0 14px; color:var(--muted); font-size:13px; }
+  .hidden { display:none !important; }
+
+  /* graph */
+  #graph { width:100%; height:auto; display:block; }
+  .gnode rect { fill:#fff; stroke:#cfd4e3; stroke-width:1.5; rx:9; transition:fill .3s, stroke .3s; }
+  .gnode text { font-size:12.5px; fill:var(--muted); font-weight:600; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .gnode.pause rect { stroke-dasharray:4 3; }
+  .gnode.done rect { fill:var(--ok-bg); stroke:var(--ok); } .gnode.done text { fill:var(--ok); }
+  .gnode.active rect { fill:var(--accent-soft); stroke:var(--accent); stroke-width:2.5; animation:pulse 1.2s ease-in-out infinite; }
+  .gnode.active text { fill:var(--accent); }
+  .gnode.waiting rect { fill:var(--pause-bg); stroke:var(--pause); stroke-width:2.5; animation:pulse 1.2s ease-in-out infinite; }
+  .gnode.waiting text { fill:var(--pause); }
+  .gnode.term rect { rx:17; fill:#f1f2f7; }
+  @keyframes pulse { 50% { stroke-opacity:.35; } }
+  .gedge { fill:none; stroke:#c5cbdb; stroke-width:1.6; transition:stroke .3s; }
+  .gedge.done { stroke:var(--ok); stroke-width:2.2; }
+  .glabel { font-size:10.5px; fill:var(--faint); }
+  .badge-n { font-size:11px; font-weight:700; fill:#fff; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-2px; margin-right:5px; border:1.5px solid; }
+
+  /* log */
+  #log { list-style:none; margin:0; padding:0; font-size:13.5px; max-height:330px; overflow:auto; }
+  #log li { padding:7px 0 7px 26px; position:relative; border-bottom:1px solid #f0f1f6; }
+  #log li::before { content:""; position:absolute; left:6px; top:13px; width:9px; height:9px; border-radius:50%; background:var(--ok); }
+  #log li.you::before { background:var(--accent); }
+  #log li.err::before { background:var(--bad); }
+  #log li.wait::before { background:var(--faint); animation:pulse 1s infinite; }
+  #log .node { font-family:ui-monospace,Consolas,monospace; font-size:11.5px; color:var(--accent); background:var(--accent-soft); padding:1px 6px; border-radius:5px; margin-right:6px; }
+
+  /* pause panels */
+  .pause-card { border:2px solid var(--pause); }
+  .pause-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .pause-dot { width:10px; height:10px; border-radius:50%; background:var(--pause); animation:pulse 1s infinite; }
+  .q { margin-bottom:14px; } .q label { display:block; font-weight:600; margin-bottom:6px; }
+  .field { width:100%; font:inherit; padding:10px 12px; border:1.5px solid var(--line); border-radius:9px; }
+  .field:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .form2 { display:grid; grid-template-columns:140px 1fr; gap:10px 12px; align-items:center; }
+  .actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+
+  /* empty state */
+  .empty { text-align:center; padding:40px 20px; color:var(--muted); }
+  .empty b { color:var(--ink); display:block; font-size:17px; margin-bottom:4px; }
+
+  /* brief */
+  .brief-head { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .brief-head h2 { font-size:22px; margin:0; letter-spacing:-.01em; }
+  .summary { font-size:15.5px; margin:12px 0 0; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0; }
+  @media (max-width:700px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+  .kpi { background:#f8f9fd; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .kpi .v { font-size:24px; font-weight:700; letter-spacing:-.02em; }
+  .kpi .l { font-size:12.5px; color:var(--muted); }
+  .outlook { border-radius:12px; padding:14px 16px; display:flex; gap:14px; align-items:center; margin-bottom:18px; }
+  .outlook .tag { font-weight:700; font-size:15px; padding:6px 14px; border-radius:999px; background:#fff; white-space:nowrap; }
+  .outlook.Favourable { background:var(--ok-bg); color:var(--ok); }
+  .outlook.Competitive { background:var(--warn-bg); color:var(--warn); }
+  .outlook.Hard { background:var(--bad-bg); color:var(--bad); }
+  .outlook p { margin:0; color:var(--ink); font-size:14px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:700px) { .two { grid-template-columns:1fr; } }
+  h3 { font-size:14px; margin:20px 0 10px; color:var(--ink); text-transform:uppercase; letter-spacing:.04em; }
+  .bars { display:grid; gap:7px; }
+  .bar { display:grid; grid-template-columns:130px 1fr 46px; gap:8px; align-items:center; font-size:13px; }
+  .bar .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar .track { display:block; background:#eef0f6; border-radius:6px; height:12px; overflow:hidden; }
+  .bar .fill { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
+  .bar .fill.alt { background:linear-gradient(90deg,#0ea5e9,#6366f1); }
+  .bar .num { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .pay { padding:6px 4px 0; }
+  .pay svg { width:100%; height:64px; display:block; }
+  .pay-legend { display:flex; gap:18px; flex-wrap:wrap; font-size:13px; margin:4px 0 6px; }
+  .pay-legend b { font-variant-numeric:tabular-nums; }
+  .pay-legend .sw { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .pay .note { font-size:12.5px; color:var(--muted); }
+  .insights { display:grid; gap:10px; }
+  .ins { border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; grid-template-columns:1fr auto; gap:6px 12px; }
+  .ins .cat { font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--faint); font-weight:700; }
+  .ins .f { grid-column:1; }
+  .ins .meta { grid-row:1 / span 2; grid-column:2; text-align:right; }
+  .conf { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+  .conf.High { background:var(--ok-bg); color:var(--ok); } .conf.Medium { background:var(--warn-bg); color:var(--warn); } .conf.Low { background:var(--low-bg); color:var(--low); }
+  .ins .n { display:block; font-size:12px; color:var(--muted); margin-top:4px; }
+  .rec { background:linear-gradient(135deg,#f5f3ff,#eef2ff); border:1px solid #dcd8fb; border-radius:12px; padding:16px; }
+  .rec .row { display:grid; grid-template-columns:150px 1fr; gap:8px; padding:5px 0; font-size:14px; }
+  .rec .row b { color:var(--muted); font-weight:600; }
+  .skill-tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .skill-tags span { background:#fff; border:1px solid #d6d2fa; color:var(--accent); padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; }
+  details { margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
+  summary { cursor:pointer; color:var(--accent); font-weight:600; }
+  .notes { font-size:13.5px; padding-left:18px; } .notes li { margin:5px 0; }
+  .muted { color:var(--muted); font-size:13px; }
   .error { color:var(--bad); }
 </style>
 </head>
 <body>
-<header>
-  <h1>Talent Market Scout</h1>
-  <p>Type a role and a location. The agent asks if anything is unclear, searches live job postings and writes an evidence-backed market brief.</p>
-</header>
-<main>
-  <section class="card">
-    <form class="row" id="start-form">
-      <input type="text" id="request" placeholder="e.g. Data Analyst, Bangalore" autocomplete="off" required maxlength="300">
-      <label class="check"><input type="checkbox" id="review"> Let me review the search plan</label>
-      <button id="go" type="submit">Scout the market</button>
+<section class="hero">
+  <div class="wrap">
+    <h1>Talent Market Scout</h1>
+    <p>Type a role and a location. The agent asks if anything is unclear, searches live job postings and writes an evidence-backed market brief.</p>
+    <div class="pills"><span class="pill">LangGraph StateGraph</span><span class="pill">Human-in-the-loop</span><span class="pill">Live job postings</span><span class="pill">Every number traceable</span></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="search">
+    <form id="start-form">
+      <input type="text" id="request" placeholder="e.g. Data Analyst, Bangalore" autocomplete="off" required maxlength="300" aria-label="Hiring request">
+      <label class="toggle"><input type="checkbox" id="review"> Review the search plan</label>
+      <button class="btn" id="go" type="submit">Scout the market</button>
     </form>
     <div class="examples">Try:
-      <a data-ex="Data Analyst, Bangalore">Data Analyst, Bangalore</a>
-      <a data-ex="Engineer, Texas">Engineer, Texas</a>
-      <a data-ex="Senior DevOps Engineer, remote in India, pay in USD">Senior DevOps Engineer, remote in India, pay in USD</a>
+      <button class="chip" type="button" data-ex="Data Analyst, Bangalore">Data Analyst, Bangalore</button>
+      <button class="chip" type="button" data-ex="Engineer, Texas">Engineer, Texas</button>
+      <button class="chip" type="button" data-ex="Senior DevOps Engineer, remote in India, pay in USD">Senior DevOps Engineer, remote in India, pay in USD</button>
     </div>
   </section>
 
-  <section class="card hidden" id="progress-card">
-    <h2>Progress</h2>
-    <ul id="log"></ul>
-  </section>
+  <div class="grid">
+    <!-- left: the agent graph + progress -->
+    <aside>
+      <section class="card">
+        <h2>Agent graph</h2>
+        <p class="sub">The LangGraph StateGraph. Nodes light up as the agent works; dashed nodes pause for you.</p>
+        <svg id="graph" viewBox="0 0 400 560" role="img" aria-label="Agent graph"></svg>
+        <div class="legend">
+          <span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>running</span>
+          <span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>done</span>
+          <span><i style="background:var(--pause-bg);border-color:var(--pause)"></i>waiting for you</span>
+        </div>
+      </section>
+      <section class="card hidden" id="progress-card">
+        <h2>Progress</h2>
+        <ul id="log"></ul>
+      </section>
+    </aside>
 
-  <section class="card hidden" id="clarify-card">
-    <h2>A few questions first</h2>
-    <form id="clarify-form"></form>
-  </section>
+    <!-- right: pauses and the brief -->
+    <main>
+      <section class="card pause-card hidden" id="clarify-card">
+        <div class="pause-head"><span class="pause-dot"></span><h2>A few questions first</h2></div>
+        <p class="sub">The graph is paused at <code>clarify</code> (interrupt). Your answers resume it on the same thread.</p>
+        <form id="clarify-form"></form>
+      </section>
 
-  <section class="card hidden" id="plan-card">
-    <h2>Review the search plan</h2>
-    <form id="plan-form" class="grid2">
-      <label for="p-titles">Job titles</label><input type="text" id="p-titles">
-      <label for="p-location">Location</label><input type="text" id="p-location">
-      <label for="p-country">Country code</label><input type="text" id="p-country" maxlength="2">
-      <label for="p-date">Posted within</label>
-      <select id="p-date"><option value="week">last week</option><option value="month">last month</option><option value="all">any time</option></select>
-      <label for="p-feedback">Or tell it what to change</label><input type="text" id="p-feedback" placeholder="optional, e.g. include Business Intelligence Analyst">
-    </form>
-    <p id="p-rationale" style="color:var(--muted)"></p>
-    <div class="actions">
-      <button id="plan-approve" type="button">Approve and search</button>
-      <button id="plan-feedback-btn" type="button" class="ghost">Send feedback</button>
-    </div>
-  </section>
+      <section class="card pause-card hidden" id="plan-card">
+        <div class="pause-head"><span class="pause-dot"></span><h2>Review the search plan</h2></div>
+        <p class="sub" id="p-rationale"></p>
+        <div class="form2">
+          <label for="p-titles">Job titles</label><input class="field" type="text" id="p-titles">
+          <label for="p-location">Location</label><input class="field" type="text" id="p-location">
+          <label for="p-country">Country code</label><input class="field" type="text" id="p-country" maxlength="2">
+          <label for="p-date">Posted within</label>
+          <select class="field" id="p-date"><option value="week">last week</option><option value="month">last month</option><option value="all">any time</option></select>
+          <label for="p-feedback">Or say what to change</label><input class="field" type="text" id="p-feedback" placeholder="optional, e.g. add Reporting Analyst">
+        </div>
+        <div class="actions">
+          <button class="btn" id="plan-approve" type="button">Approve and search</button>
+          <button class="btn ghost" id="plan-feedback-btn" type="button">Send feedback</button>
+        </div>
+      </section>
 
-  <section class="card hidden" id="brief-card"></section>
-</main>
+      <section class="card" id="empty-card">
+        <div class="empty"><b>Your market brief will appear here</b>Pick an example above or type your own role and location.</div>
+      </section>
+
+      <section class="card hidden" id="brief-card"></section>
+    </main>
+  </div>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let currency = "USD";  // INR uses lakh grouping (8,55,000); everything else 855,000
+let currency = "USD";
 const fmt = (n) => n == null ? "n/a" : Number(n).toLocaleString(currency === "INR" ? "en-IN" : "en-US", {maximumFractionDigits: 0});
-let threadId = null, lastPlan = null, lastBrief = null, lastMd = "";
+const short = (n) => n == null ? "n/a" : n >= 1e7 && currency === "INR" ? (n / 1e5).toFixed(1) + "L" : n >= 1e5 && currency === "INR" ? (n / 1e5).toFixed(1) + "L" : n >= 1000 ? Math.round(n / 1000) + "k" : String(Math.round(n));
+let threadId = null, lastPlan = null, lastBrief = null, lastMd = "", prevNode = null;
 
+/* ------------------------------------------------------------------ graph */
+// Layout mirrors the compiled graph (app/graph.py). x,y are node centres.
+const NODES = {
+  __start__:     {x: 120, y: 24,  label: "start", term: true},
+  intake:        {x: 120, y: 80,  label: "intake", tip: "Normalise the request; decide: is it clear?"},
+  clarify:       {x: 300, y: 80,  label: "clarify", pause: true, tip: "PAUSE: interrupt() with 1-3 questions"},
+  plan_search:   {x: 120, y: 150, label: "plan_search", tip: "Draft titles, location, recency, target"},
+  review_plan:   {x: 300, y: 150, label: "review_plan", pause: true, tip: "Optional PAUSE: approve / edit / feedback"},
+  fetch:         {x: 120, y: 230, label: "fetch", tip: "Tool-calling loop over search_jobs, dedupe"},
+  broaden:       {x: 300, y: 230, label: "broaden", tip: "Too few postings: widen recency, titles, place (max 2)"},
+  analyse_batch: {x: 120, y: 320, label: "analyse_batch", tip: "Parallel via Send: skills, pay, relevance per posting"},
+  merge_stats:   {x: 120, y: 400, label: "merge_stats", tip: "Plain Python: counts, percentiles, skills"},
+  write_brief:   {x: 120, y: 470, label: "write_brief", tip: "Structured brief; code sets evidence + confidence"},
+  __end__:       {x: 120, y: 530, label: "end", term: true},
+};
+const W = 132, H = 34;
+const EDGES = [
+  ["__start__", "intake"], ["intake", "clarify", "unclear"], ["clarify", "intake", "resume", "back"],
+  ["intake", "plan_search", "clear"], ["plan_search", "review_plan", "review"], ["review_plan", "plan_search", "feedback", "back"],
+  ["review_plan", "fetch", "approved"], ["plan_search", "fetch"], ["fetch", "broaden", "too few"], ["broaden", "fetch", "retry ≤2", "back"],
+  ["fetch", "analyse_batch", "enough · Send×N"], ["fetch", "merge_stats", "none", "left"], ["analyse_batch", "merge_stats"],
+  ["merge_stats", "write_brief"], ["write_brief", "__end__"],
+];
+function edgePath(a, b, kind) {
+  const A = NODES[a], B = NODES[b];
+  if (kind === "left") return `M${A.x - W / 2},${A.y} C${A.x - W / 2 - 40},${A.y} ${B.x - W / 2 - 40},${B.y} ${B.x - W / 2},${B.y}`;
+  if (A.y === B.y) {  // horizontal pair: forward on top, back underneath
+    const dy = kind === "back" ? 9 : -9;
+    const [x1, x2] = A.x < B.x ? [A.x + W / 2, B.x - W / 2] : [A.x - W / 2, B.x + W / 2];
+    return `M${x1},${A.y + dy} L${x2},${B.y + dy}`;
+  }
+  if (A.x === B.x) return `M${A.x},${A.y + H / 2} L${B.x},${B.y - H / 2}`;
+  return `M${A.x},${A.y + H / 2} C${A.x},${(A.y + B.y) / 2} ${B.x + 40},${(A.y + B.y) / 2} ${B.x + W / 2 - 10},${B.y - H / 2}`;
+}
+function drawGraph() {
+  const svg = $("graph");
+  let s = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#aab1c5"/></marker>
+           <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker></defs>`;
+  for (const [a, b, label, kind] of EDGES) {
+    const d = edgePath(a, b, kind);
+    s += `<path id="e-${a}-${b}" class="gedge" d="${d}" marker-end="url(#arr)"/>`;
+    if (label) {
+      const A = NODES[a], B = NODES[b];
+      let lx = (A.x + B.x) / 2, ly = (A.y + B.y) / 2;
+      if (A.y === B.y) ly += kind === "back" ? 22 : -15;
+      else if (kind === "left") lx = A.x - W / 2 - 34;
+      else lx += A.x === B.x ? 8 : 34;
+      s += `<text class="glabel" x="${lx}" y="${ly}" text-anchor="${A.x === B.x || kind === "left" ? "start" : "middle"}">${esc(label)}</text>`;
+    }
+  }
+  for (const [id, n] of Object.entries(NODES)) {
+    const w = n.term ? 70 : W;
+    const stack = id === "analyse_batch" ? `<rect x="${n.x - w / 2 + 8}" y="${n.y - H / 2 - 8}" width="${w}" height="${H}" opacity=".55"/><rect x="${n.x - w / 2 + 4}" y="${n.y - H / 2 - 4}" width="${w}" height="${H}" opacity=".8"/>` : "";
+    s += `<g id="n-${id}" class="gnode${n.pause ? " pause" : ""}${n.term ? " term" : ""}">${n.tip ? `<title>${esc(n.tip)}</title>` : ""}${stack}
+          <rect x="${n.x - w / 2}" y="${n.y - H / 2}" width="${w}" height="${H}"/><text x="${n.x}" y="${n.y}">${esc(n.label)}</text></g>`;
+  }
+  s += `<g id="batch-badge" class="hidden"><circle cx="${NODES.analyse_batch.x + W / 2 + 2}" cy="${NODES.analyse_batch.y - H / 2 - 6}" r="12" fill="#4f46e5"/><text id="batch-n" class="badge-n" x="${NODES.analyse_batch.x + W / 2 + 2}" y="${NODES.analyse_batch.y - H / 2 - 6}" text-anchor="middle" dominant-baseline="central"></text></g>`;
+  s += `<g id="fetch-badge" class="hidden"><circle cx="${NODES.fetch.x + W / 2 + 2}" cy="${NODES.fetch.y - H / 2 - 4}" r="12" fill="#4f46e5"/><text id="fetch-n" class="badge-n" x="${NODES.fetch.x + W / 2 + 2}" y="${NODES.fetch.y - H / 2 - 4}" text-anchor="middle" dominant-baseline="central"></text></g>`;
+  svg.innerHTML = s;
+}
+function setNode(id, cls) {
+  const g = $("n-" + id); if (!g) return;
+  g.classList.remove("active", "waiting");
+  if (cls) g.classList.add(cls);
+}
+function markEdge(a, b) {
+  const e = $(`e-${a}-${b}`);
+  if (e) { e.classList.add("done"); e.setAttribute("marker-end", "url(#arr-ok)"); }
+}
+let batches = 0, fetches = 0;
+function nodeDone(node) {
+  if (prevNode) markEdge(prevNode, node);
+  document.querySelectorAll(".gnode.active").forEach(g => g.classList.remove("active"));
+  setNode(node, null);
+  $("n-" + node)?.classList.add("done");
+  if (node === "analyse_batch") { batches++; $("batch-n").textContent = "×" + batches; $("batch-badge").classList.remove("hidden"); }
+  if (node === "fetch") { fetches++; $("fetch-n").textContent = fetches; $("fetch-badge").classList.toggle("hidden", fetches < 2); }
+  prevNode = node === "analyse_batch" ? "analyse_batch" : node;
+  const next = {clarify: "intake", plan_search: $("review").checked ? "review_plan" : "fetch",
+                review_plan: "fetch", broaden: "fetch", analyse_batch: "merge_stats",
+                merge_stats: "write_brief"}[node];
+  if (next) setNode(next, "active");
+  if (node === "intake") setNode("plan_search", "active");
+  if (node === "fetch") document.querySelectorAll(".gnode.active").forEach(g => g.classList.remove("active"));
+}
+function resetGraph() { drawGraph(); prevNode = "__start__"; batches = 0; fetches = 0; }
+
+/* ------------------------------------------------------------------ run + stream */
 function log(msg, cls = "", node = "") {
   const li = document.createElement("li");
   li.className = cls;
-  li.innerHTML = (node ? `<code>${esc(node)}</code>` : "") + esc(msg);
-  $("log").appendChild(li);
+  li.innerHTML = (node ? `<span class="node">${esc(node)}</span>` : "") + esc(msg);
+  $("log").appendChild(li); $("log").scrollTop = $("log").scrollHeight;
   return li;
 }
-function busy(on) { $("go").disabled = on; document.querySelectorAll("#clarify-card button, #plan-card button").forEach(b => b.disabled = on); }
+function busy(on) { $("go").disabled = on; document.querySelectorAll(".pause-card button").forEach(b => b.disabled = on); }
 
 async function call(body) {
   busy(true);
@@ -123,7 +327,7 @@ async function call(body) {
   const waiting = log("Working…", "wait");
   try {
     const res = await fetch("/api/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-    if (!res.ok) { waiting.remove(); log((await res.json()).detail || res.statusText, "err"); return; }
+    if (!res.ok) { log((await res.json()).detail || res.statusText, "err"); return; }
     const reader = res.body.getReader(), dec = new TextDecoder();
     let buf = "";
     for (;;) {
@@ -142,25 +346,31 @@ async function call(body) {
 
 function handle(ev, waiting) {
   if (ev.type === "thread") threadId = ev.thread_id;
-  else if (ev.type === "progress") $("log").insertBefore(Object.assign(document.createElement("li"), {innerHTML: `<code>${esc(ev.node)}</code>${esc(ev.message)}`}), waiting);
+  else if (ev.type === "progress") {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="node">${esc(ev.node)}</span>${esc(ev.message)}`;
+    $("log").insertBefore(li, waiting); $("log").scrollTop = $("log").scrollHeight;
+    nodeDone(ev.node);
+  }
   else if (ev.type === "error") log(ev.message, "err");
-  else if (ev.type === "interrupt" && ev.kind === "clarify") showClarify(ev);
-  else if (ev.type === "interrupt" && ev.kind === "review_plan") showPlan(ev.plan);
-  else if (ev.type === "done") showBrief(ev.brief, ev.markdown);
+  else if (ev.type === "interrupt" && ev.kind === "clarify") { setNode("plan_search", null); markEdge(prevNode, "clarify"); setNode("clarify", "waiting"); prevNode = "clarify"; showClarify(ev); }
+  else if (ev.type === "interrupt" && ev.kind === "review_plan") { markEdge(prevNode, "review_plan"); setNode("review_plan", "waiting"); prevNode = "review_plan"; showPlan(ev.plan); }
+  else if (ev.type === "done") { markEdge("write_brief", "__end__"); $("n-__end__").classList.add("done"); showBrief(ev.brief, ev.markdown); }
 }
 
 function showClarify(ev) {
   const f = $("clarify-form");
   f.innerHTML = ev.questions.map((q, i) =>
-    `<div class="q"><label for="a${i}">${esc(q)}</label><input type="text" id="a${i}" required autocomplete="off"></div>`).join("")
-    + `<button type="submit">Continue</button>`;
+    `<div class="q"><label for="a${i}">${esc(q)}</label><input class="field" type="text" id="a${i}" required autocomplete="off"></div>`).join("")
+    + `<button class="btn" type="submit">Continue</button>`;
   $("clarify-card").classList.remove("hidden");
   $("a0").focus();
   f.onsubmit = (e) => {
     e.preventDefault();
     const answers = ev.questions.map((_, i) => $("a" + i).value.trim());
     $("clarify-card").classList.add("hidden");
-    ev.questions.forEach((q, i) => log(`You: ${answers[i]}`, "", "answer"));
+    answers.forEach(a => log(a, "you", "you"));
+    $("n-clarify").classList.remove("waiting"); $("n-clarify").classList.add("done"); setNode("intake", "active");
     call({thread_id: threadId, resume: answers});
   };
 }
@@ -172,8 +382,15 @@ function showPlan(plan) {
   $("p-country").value = plan.country_code;
   $("p-date").value = plan.date_posted;
   $("p-feedback").value = "";
-  $("p-rationale").textContent = plan.rationale;
+  $("p-rationale").textContent = "Paused at review_plan. " + plan.rationale;
   $("plan-card").classList.remove("hidden");
+}
+function resumePlan(reply, note) {
+  $("plan-card").classList.add("hidden");
+  log(note, "you", "you");
+  $("n-review_plan").classList.remove("waiting"); $("n-review_plan").classList.add("done");
+  setNode(reply.action === "feedback" ? "plan_search" : "fetch", "active");
+  call({thread_id: threadId, resume: reply});
 }
 $("plan-approve").onclick = () => {
   const edited = {
@@ -182,75 +399,114 @@ $("plan-approve").onclick = () => {
     date_posted: $("p-date").value,
   };
   const changed = Object.keys(edited).some(k => JSON.stringify(edited[k]) !== JSON.stringify(lastPlan[k]));
-  $("plan-card").classList.add("hidden");
-  log(changed ? "You edited and approved the plan" : "You approved the plan", "", "plan");
-  call({thread_id: threadId, resume: changed ? {action: "edit", plan: edited} : {action: "approve"}});
+  resumePlan(changed ? {action: "edit", plan: edited} : {action: "approve"}, changed ? "Edited and approved the plan" : "Approved the plan");
 };
 $("plan-feedback-btn").onclick = () => {
   const text = $("p-feedback").value.trim();
   if (!text) { $("p-feedback").focus(); return; }
-  $("plan-card").classList.add("hidden");
-  log(`You: ${text}`, "", "plan");
-  call({thread_id: threadId, resume: {action: "feedback", text}});
+  resumePlan({action: "feedback", text}, text);
 };
 
+/* ------------------------------------------------------------------ brief */
 function download(name, text, type) {
   const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(new Blob([text], {type})), download: name});
   a.click(); URL.revokeObjectURL(a.href);
 }
+function bars(rows, total, alt = false) {
+  if (!rows.length) return `<p class="muted">No data.</p>`;
+  const max = Math.max(...rows.map(r => r[1]));
+  return `<div class="bars">${rows.map(([name, c]) => `<div class="bar" title="${esc(name)}: ${c} of ${total} postings">
+    <span class="name">${esc(name)}</span><span class="track"><span class="fill${alt ? " alt" : ""}" style="width:${(100 * c / max).toFixed(1)}%"></span></span>
+    <span class="num">${c}</span></div>`).join("")}</div>`;
+}
+function payChart(sal) {
+  if (sal.median == null) return `<p class="muted">No posting in this sample states pay, so there is no range to show.</p>`;
+  // Scale runs from min to max, but a far outlier (beyond P75 + 1.5 x IQR) is drawn off-scale
+  // so one odd posting doesn't squash the middle 50%.
+  const iqr = sal.p75 - sal.p25, fence = sal.p75 + 1.5 * Math.max(iqr, sal.median * 0.1);
+  const clipped = sal.max > fence;
+  const lo = sal.min, hi = clipped ? fence : (sal.max === sal.min ? sal.min * 1.1 + 1 : sal.max);
+  const X = (v) => 16 + 368 * (Math.min(v, hi) - lo) / (hi - lo);
+  return `<svg viewBox="0 0 400 64" aria-label="Pay range">
+    <defs><linearGradient id="pg"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+    <line x1="16" y1="34" x2="384" y2="34" stroke="#e4e7f0" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="${X(sal.min)}" cy="34" r="5" fill="#aab1c5"/>
+    <circle cx="${X(sal.max)}" cy="34" r="5" fill="#aab1c5"/>
+    ${clipped ? `<text x="384" y="56" text-anchor="end" font-size="11" fill="#8a93a8">max off scale →</text>` : ""}
+    <rect x="${X(sal.p25)}" y="24" width="${Math.max(5, X(sal.p75) - X(sal.p25))}" height="20" rx="6" fill="url(#pg)"/>
+    <line x1="${X(sal.median)}" y1="16" x2="${X(sal.median)}" y2="52" stroke="#161b2e" stroke-width="2.5"/>
+    <text x="${Math.min(Math.max(X(sal.median), 50), 350)}" y="11" text-anchor="middle" font-size="12" font-weight="700" fill="#161b2e">median ${short(sal.median)}</text>
+  </svg>
+  <div class="pay-legend">
+    <span><span class="sw" style="background:#aab1c5"></span>min <b>${fmt(sal.min)}</b></span>
+    <span><span class="sw" style="background:linear-gradient(90deg,#4f46e5,#7c3aed)"></span>middle 50% <b>${fmt(sal.p25)} – ${fmt(sal.p75)}</b></span>
+    <span><span class="sw" style="background:#161b2e"></span>median <b>${fmt(sal.median)}</b></span>
+    <span><span class="sw" style="background:#aab1c5"></span>max <b>${fmt(sal.max)}</b></span>
+  </div>
+  <p class="note">${esc(sal.currency)} per ${esc(sal.period)}, from ${sal.postings_with_pay} posting(s) that state pay (${sal.share_disclosing_pay_pct}% of the sample).</p>`;
+}
 
 function showBrief(b, md) {
   lastBrief = b; lastMd = md; currency = b.stats.salary.currency;
-  const r = b.recommendations, s = b.stats, sal = s.salary, rn = b.run_notes;
-  const outlookCls = b.hiring_outlook.rating.split(" ")[0];
-  const band = r.salary_band_low != null
-    ? `${fmt(r.salary_band_low)} – ${fmt(r.salary_band_high)} ${esc(r.currency)} per ${esc(r.period)}`
-    : `Not recommended: too few postings state pay`;
+  const r = b.recommendations, s = b.stats, sal = s.salary, rn = b.run_notes, n = rn.postings_relevant;
+  const fresh = s.recency.with_date ? Math.round(100 * s.recency.posted_last_7_days / s.recency.with_date) : 0;
+  const band = r.salary_band_low != null ? `${fmt(r.salary_band_low)} – ${fmt(r.salary_band_high)} ${esc(r.currency)} / ${esc(r.period)}`
+                                        : `<span class="muted">Not recommended: too few postings state pay</span>`;
+  $("empty-card").classList.add("hidden");
   $("brief-card").innerHTML = `
-    <h2>${esc(b.role)}, ${esc(b.location)}</h2>
-    <p style="color:var(--muted);margin-top:-6px">${rn.postings_relevant} relevant postings (${rn.postings_fetched} fetched) · ${esc(b.generated_at)}</p>
-    <p>${esc(b.summary)}</p>
-    <p><b>Hiring outlook:</b> <span class="badge ${outlookCls}">${esc(b.hiring_outlook.rating)}</span> ${esc(b.hiring_outlook.reason)}</p>
-    <h2 style="margin-top:18px">Insights</h2>
-    <table><thead><tr><th>Area</th><th>Finding</th><th class="num">Postings</th><th>Confidence</th></tr></thead><tbody>
-    ${b.insights.map(i => `<tr><td>${esc(i.category)}</td><td>${esc(i.finding)}</td><td class="num">${i.evidence_postings}</td><td><span class="badge ${i.confidence}">${i.confidence}</span></td></tr>`).join("")}
-    </tbody></table>
-    <h2 style="margin-top:18px">Recommendations</h2>
-    <div class="kv">
-      <div>Job title</div><div>${esc(r.job_title)}</div>
-      <div>Salary band</div><div>${band}</div>
-      <div>Lead the JD with</div><div>${r.top_skills.map(esc).join(", ")}</div>
-      <div>Why</div><div>${esc(r.rationale)}</div>
+    <div class="brief-head">
+      <div><h2>${esc(b.role)} · ${esc(b.location)}</h2>
+        <div class="muted">${n} relevant postings (${rn.postings_fetched} fetched) · ${new Date(b.generated_at).toLocaleString()}</div></div>
+      <div class="actions" style="margin:0">
+        <button type="button" class="btn ghost" id="dl-json">JSON</button>
+        <button type="button" class="btn ghost" id="dl-md">Markdown</button>
+      </div>
     </div>
-    <h2 style="margin-top:18px">Key numbers</h2>
-    <div class="kv">
-      <div>Pay (${esc(sal.currency)}/${esc(sal.period)})</div><div>${sal.median != null ? `median ${fmt(sal.median)}, middle 50% ${fmt(sal.p25)} – ${fmt(sal.p75)} (${sal.postings_with_pay} postings)` : "no pay data"}</div>
-      <div>Pay disclosed</div><div>${sal.share_disclosing_pay_pct}% of postings</div>
-      <div>Posted in last 7 days</div><div>${s.recency.posted_last_7_days} of ${s.recency.with_date}</div>
-      <div>Top employers</div><div>${s.employers.top.slice(0, 6).map(([e, c]) => `${esc(e)} (${c})`).join(", ")}</div>
-      <div>Top skills</div><div>${s.skills.slice(0, 10).map(([k, c]) => `${esc(k)} (${c})`).join(", ")}</div>
+    <p class="summary">${esc(b.summary)}</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${n}</div><div class="l">relevant postings</div></div>
+      <div class="kpi"><div class="v">${s.employers.distinct}</div><div class="l">employers hiring</div></div>
+      <div class="kpi"><div class="v">${fresh}%</div><div class="l">posted in the last 7 days</div></div>
+      <div class="kpi"><div class="v">${sal.share_disclosing_pay_pct}%</div><div class="l">state their pay</div></div>
     </div>
-    <details><summary>Run notes</summary><ul class="notes">
+    <div class="outlook ${b.hiring_outlook.rating.split(" ")[0]}">
+      <span class="tag">${esc(b.hiring_outlook.rating)}</span><p><b>Hiring outlook.</b> ${esc(b.hiring_outlook.reason)}</p>
+    </div>
+    <div class="rec">
+      <div class="row"><b>Advertise as</b><span>${esc(r.job_title)}</span></div>
+      <div class="row"><b>Salary band</b><span>${band}</span></div>
+      <div class="row"><b>Lead the JD with</b><span class="skill-tags">${r.top_skills.map(k => `<span>${esc(k)}</span>`).join("")}</span></div>
+      <div class="row"><b>Why</b><span>${esc(r.rationale)}</span></div>
+    </div>
+    <h3>Pay</h3>
+    <div class="pay">${payChart(sal)}</div>
+    <div class="two">
+      <div><h3>Most-requested skills</h3>${bars(s.skills.slice(0, 10).map(([k, c]) => [k, c]), n)}</div>
+      <div><h3>Top employers</h3>${bars(s.employers.top.slice(0, 10), n, true)}</div>
+    </div>
+    <h3>Insights</h3>
+    <div class="insights">${b.insights.map(i => `<div class="ins">
+      <span class="cat">${esc(i.category)}</span>
+      <span class="meta"><span class="conf ${i.confidence}">${i.confidence}</span><span class="n">${i.evidence_postings} postings</span></span>
+      <span class="f">${esc(i.finding)}</span></div>`).join("")}</div>
+    <p class="muted" style="margin-top:10px">Confidence is set by code from the postings behind each finding: High 30+, Medium 10–29, Low under 10.</p>
+    <details><summary>Run notes: questions, searches, assumptions, caveats</summary><ul class="notes">
       ${rn.questions_asked.length ? rn.questions_asked.map(q => `<li><b>Asked:</b> ${esc(q.question)}<br><b>Answer:</b> ${esc(q.answer)}</li>`).join("") : "<li>No clarifying questions were needed.</li>"}
-      ${rn.searches.map(x => `<li>Search "${esc(x.query)}" (${esc(x.date_posted)}): ${x.returned} results${x.cached ? " (cached)" : ""}</li>`).join("")}
+      ${rn.searches.map(x => `<li>Search “${esc(x.query)}” (${esc(x.date_posted)}): ${x.returned} results${x.cached ? " (cached)" : ""}</li>`).join("")}
       ${rn.broaden_retries.map(x => `<li><b>Broadened:</b> ${esc(x)}</li>`).join("")}
       ${rn.assumptions.map(x => `<li><b>Assumption:</b> ${esc(x)}</li>`).join("")}
       ${rn.data_caveats.map(x => `<li><b>Caveat:</b> ${esc(x)}</li>`).join("")}
       ${rn.errors.map(x => `<li class="error"><b>Handled:</b> ${esc(x)}</li>`).join("")}
-      <li>API credits used: ${rn.api_credits_used}</li>
-    </ul></details>
-    <p style="color:var(--muted);font-size:13px">Confidence: High = 30+ postings behind the finding, Medium = 10–29, Low = under 10.</p>
-    <div class="actions">
-      <button type="button" class="ghost" id="dl-json">Download JSON</button>
-      <button type="button" class="ghost" id="dl-md">Download Markdown</button>
-    </div>`;
+      <li>Postings analysed: ${rn.postings_analysed} of ${rn.postings_fetched} · API credits used: ${rn.api_credits_used}${rn.llm_calls && Object.keys(rn.llm_calls).length ? " · Model calls: " + Object.entries(rn.llm_calls).map(([k, v]) => `${esc(k)} ×${v}`).join(", ") : ""}</li>
+    </ul></details>`;
   $("brief-card").classList.remove("hidden");
   const slug = (b.role + "-" + b.location).toLowerCase().replace(/[^a-z0-9]+/g, "-");
   $("dl-json").onclick = () => download(`brief-${slug}.json`, JSON.stringify(lastBrief, null, 2), "application/json");
   $("dl-md").onclick = () => download(`brief-${slug}.md`, lastMd, "text/markdown");
-  $("brief-card").scrollIntoView({behavior: "smooth"});
+  $("brief-card").scrollIntoView({behavior: "smooth", block: "start"});
 }
 
+/* ------------------------------------------------------------------ start */
 $("start-form").onsubmit = (e) => {
   e.preventDefault();
   const request = $("request").value.trim();
@@ -258,11 +514,16 @@ $("start-form").onsubmit = (e) => {
   threadId = null;
   $("log").innerHTML = "";
   ["clarify-card", "plan-card", "brief-card"].forEach(id => $(id).classList.add("hidden"));
-  log(`Request: ${request}`, "", "you");
+  $("empty-card").classList.remove("hidden");
+  resetGraph();
+  setNode("intake", "active");
+  $("n-__start__").classList.add("done");
+  log(request, "you", "you");
   call({request, review_plan: $("review").checked, user_id: localStorage.getItem("scout-user") || "demo"});
 };
-document.querySelectorAll("[data-ex]").forEach(a => a.onclick = () => { $("request").value = a.dataset.ex; $("request").focus(); });
+document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { $("request").value = b.dataset.ex; $("request").focus(); });
 if (!localStorage.getItem("scout-user")) localStorage.setItem("scout-user", crypto.randomUUID());
+resetGraph();
 </script>
 </body>
 </html>

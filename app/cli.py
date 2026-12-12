@@ -1,8 +1,8 @@
 """Command-line runner. Pauses in the terminal when the agent asks a question.
 
-    python -m app.cli "Data Analyst, Bangalore"
-    python -m app.cli "Engineer, Texas" --review-plan --save samples/engineer-texas
-    python -m app.cli "Engineer, Texas" --answers "Software" "Austin"   # non-interactive
+python -m app.cli "Data Analyst, Bangalore"
+python -m app.cli "Engineer, Texas" --review-plan --save samples/engineer-texas
+python -m app.cli "Engineer, Texas" --answers "Software" "Austin"   # non-interactive
 """
 
 from __future__ import annotations
@@ -66,8 +66,10 @@ def main() -> int:
             if args.save:
                 folder = Path(args.save)
                 save_brief(final_state(thread_id), folder)
-                (folder / "questions.json").write_text(json.dumps(
-                    {"request": args.request, "questions_and_answers": transcript}, indent=2), encoding="utf-8")
+                (folder / "questions.json").write_text(
+                    json.dumps({"request": args.request, "questions_and_answers": transcript}, indent=2),
+                    encoding="utf-8",
+                )
                 print(f"Saved to {folder}/")
             return 0
 
