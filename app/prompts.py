@@ -122,6 +122,9 @@ Write:
   findings a client can act on over trivia (skip "0% remote" unless remote matters). Each
   cites exactly one FACTS key in evidence_key (copied exactly, e.g. "skills.SQL") and
   quotes its numbers. No number that is not in FACTS. If pay data is thin, say so.
+  Quote exact numbers and employer/skill names from FACTS; never regroup or recount
+  items yourself (do not write "the top four firms each post three roles" unless a
+  FACTS line says exactly that).
 - recommendations: job_title = the plain title most of the relevant postings use
   (e.g. "Software Engineer"), with a seniority word only if the user asked for one;
   never a niche variant built from one employer's ad; salary band from the pay facts

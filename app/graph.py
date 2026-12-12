@@ -50,6 +50,8 @@ SERDE = JsonPlusSerializer(
             "SearchPlan",
             "IntakeAssessment",
             "MarketBrief",
+            "MarketBriefDraft",
+            "QA",
             "Insight",
             "Recommendations",
             "HiringOutlook",
