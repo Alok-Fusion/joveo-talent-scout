@@ -128,6 +128,30 @@ def dedupe(existing: list[Posting], new: list[Posting]) -> tuple[list[Posting], 
     return merged, dropped
 
 
+_REQ_HEADINGS = re.compile(
+    r"(requirements?|qualifications?|skills|must[- ]haves?|what you('ll)? (need|bring)|"
+    r"who you are|you have|experience required|key competenc|technical expertise|eligibility)",
+    re.IGNORECASE,
+)
+
+
+def requirements_excerpt(description: str, limit: int) -> str:
+    """The part of a description most likely to list skills.
+
+    Job ads usually open with company boilerplate and list requirements later, so
+    start at the first requirements-style heading when there is one.
+    """
+    text = " ".join(description.split())
+    if len(text) <= limit:
+        return text
+    m = _REQ_HEADINGS.search(text, 200)  # skip a heading-like word in the first line
+    start = max(0, m.start() - 100) if m else 0
+    excerpt = text[start:start + limit]
+    if len(excerpt) < limit and start:  # requirements near the end: pad with the opening
+        excerpt = text[: limit - len(excerpt)] + " ... " + excerpt
+    return excerpt
+
+
 _FILLER = {
     "senior", "sr", "junior", "jr", "lead", "principal", "staff", "associate", "assistant",
     "i", "ii", "iii", "iv", "intern", "trainee", "head", "of", "and", "the", "a", "in", "for",

@@ -31,5 +31,7 @@ MIN_POSTINGS = int(os.getenv("MIN_POSTINGS", "20"))  # "enough postings" thresho
 MAX_BROADEN_RETRIES = 2  # the spec's "at most twice"
 MAX_API_CALLS_PER_RUN = int(os.getenv("MAX_API_CALLS_PER_RUN", "12"))  # protects the 200/month quota
 MAX_PAGES_PER_CALL = 3  # one JSearch page = 10 jobs = 1 request credit
-BATCH_SIZE = int(os.getenv("BATCH_SIZE", "25"))  # postings per LLM analysis batch
-DESCRIPTION_CHARS = 1500  # description text kept per posting for analysis
+MIN_PAY_POINTS = 3  # fewer postings with pay than this -> no salary band
+BATCH_SIZE = int(os.getenv("BATCH_SIZE", "15"))  # postings per LLM analysis batch
+DESCRIPTION_CHARS = 8000  # description text kept per posting
+EXCERPT_CHARS = 2000  # requirements-focused excerpt sent to the LLM per posting

@@ -7,7 +7,7 @@ import pytest
 from langchain_core.messages import AIMessage
 from langgraph.types import Command
 
-from app import config, graph, jobs_api
+from app import analysis, config, graph, jobs_api
 from app.postings import from_jsearch
 from app.schemas import HiringRequest, IntakeAssessment, SearchPlan
 
@@ -37,11 +37,14 @@ def fakes(monkeypatch):
                 return IntakeAssessment(request=REQ, is_clear=clear,
                                         questions=[] if clear else ["Which kind of engineer?"],
                                         assumptions=["currency USD"])
-            calls["plan"] += 1
-            return PLAN
+            if schema is SearchPlan:
+                calls["plan"] += 1
+                return PLAN
+            raise RuntimeError(f"no fake for {schema.__name__}")  # analysis -> handled fallbacks
         return FakeStructured(out)
 
     monkeypatch.setattr(graph, "structured", outputs_for)
+    monkeypatch.setattr(analysis, "structured", outputs_for)
     rounds = itertools.count(1)
     monkeypatch.setattr(graph, "with_tools", lambda tools: FakeStructured(
         lambda p: AIMessage(content="", tool_calls=[

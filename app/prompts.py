@@ -16,8 +16,9 @@ Decide if the request is CLEAR enough to search job postings for:
   unless the user said they want the whole region. A city ("Bangalore", "Austin")
   or "remote in <country>" is clear. A missing location is ambiguous.
 - Seniority, work mode, currency are OPTIONAL. Never ask about them alone; fill
-  defaults (seniority "any", work_mode "any", currency of the location's country,
-  salary_period "year", or the saved preference if present) and list them as assumptions.
+  defaults and list them as assumptions: seniority "any", work_mode "any",
+  salary_period "year", currency = the saved preference if there is one, else the
+  location's currency. Set stated_currency only if the user explicitly named a currency.
 
 If unclear, write 1-3 short questions, each offering concrete options, e.g.
 "Which kind of engineer: software, civil, mechanical, electrical, or other?".
@@ -74,4 +75,50 @@ Widen it with the smallest step that is likely to work, in this order of prefere
 2. add 1-2 closely related titles employers use for the same work;
 3. widen the location (city -> its state/region or metro area, region -> country).
 Keep the same job family. Explain the change in `rationale`.
+"""
+
+ANALYSE = """You extract facts from job postings for a market analysis of: {role} in {location}
+(seniority wanted: {seniority}).
+
+For EVERY posting below return one entry with its exact posting_id:
+- relevant: true if the job is this role (same job family; any seniority unless one was
+  requested). Recruiter spam, unrelated roles (e.g. Data Scientist for a Data Analyst
+  search, sales roles for an engineer search) -> false.
+- skills: up to 15 concrete skills/tools/certifications the posting asks for, in
+  canonical form ("PostgreSQL" not "Postgres", "Power BI", "Excel", "AWS").
+  No vague traits ("hard-working"). List each skill once.
+- salary: ONLY if pay appears in the text (ignore the API salary line). Give full
+  numbers: "6-9 LPA" -> min 600000 max 900000 INR year; "$45/hr" -> 45 USD hour;
+  "50k-60k per month" -> 50000/60000 month. Otherwise null. Never guess.
+- seniority: from title/years of experience: entry (0-2y), mid (2-5y), senior (5+y), lead.
+
+POSTINGS:
+{postings}
+"""
+
+BRIEF = """You are a talent-market analyst writing a brief a customer success manager can hand
+to a client hiring for: {role} in {location}.
+
+FACTS (computed from the postings; the only numbers you may use):
+{facts}
+
+Most common relevant titles: {titles}
+Outlook signals: {signals}
+
+Write:
+- summary: 2-3 sentences, specific, with numbers from FACTS.
+- insights: 4-7 findings across demand, compensation, skills and competition; prefer
+  findings a client can act on over trivia (skip "0% remote" unless remote matters). Each
+  cites exactly one FACTS key in evidence_key (copied exactly, e.g. "skills.SQL") and
+  quotes its numbers. No number that is not in FACTS. If pay data is thin, say so.
+- recommendations: job_title (from the common titles); salary band from the pay facts
+  (usually P25-P75, or median-P75 if the market is competitive) in {currency} per
+  {period}, or null if fewer than {min_pay} postings state pay; 3-6 top skills to lead the JD with, taken
+  from the skills facts, most requested first; a short rationale.
+- hiring_outlook: exactly one of Favourable / Competitive / Hard to fill, with a
+  one-line reason that quotes at least two signal numbers (not the definition):
+  Favourable = few employers competing, steady volume, pay at market;
+  Competitive = many employers chasing the same profile, fresh postings;
+  Hard to fill = very few postings for a specialised skill set, or a premium-pay niche.
+Leave evidence_postings and confidence at their defaults; code fills them.
 """

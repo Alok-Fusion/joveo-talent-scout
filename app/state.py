@@ -27,6 +27,7 @@ class ScoutState(TypedDict, total=False):
     clarify_rounds: int         # how many times we've paused to ask (max 2)
     qa: Annotated[list[dict], operator.add]          # [{"question", "answer"}], for run notes
     assumptions: Annotated[list[str], operator.add]  # defaults the agent chose
+    stated_currency: str | None  # currency the user explicitly asked for -> saved to the Store
 
     # --- plan (human-in-the-loop #2) ---------------------------------------
     plan: SearchPlan
@@ -43,7 +44,8 @@ class ScoutState(TypedDict, total=False):
     broaden_notes: Annotated[list[str], operator.add]  # how each retry widened the search
 
     # --- analysis + brief (phase 4) -----------------------------------------
-    batch_results: Annotated[list[Any], operator.add]  # one item per parallel batch
+    batch_results: Annotated[list[dict], operator.add]  # PostingFacts dicts from all parallel batches
+    batch_errors: Annotated[list[str], operator.add]
     stats: dict[str, Any]       # numbers computed in Python from the postings
     brief: Any                  # MarketBrief
     brief_markdown: str

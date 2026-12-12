@@ -1,0 +1,146 @@
+"""Phase 4 tests: pay normalisation, skill merging, confidence rules, brief guards, memory."""
+
+import pytest
+
+from app import analysis, graph
+from app.postings import from_jsearch
+from app.schemas import (HiringOutlook, Insight, MarketBriefDraft, PostingFacts, Recommendations,
+                         SalaryMention)
+from app.stats import canonical_skill, compute_stats, confidence_for, posting_pay
+
+from tests.test_graph import fakes, run  # noqa: F401  (reuse the offline fakes)
+
+
+def job(i, **kw):
+    return from_jsearch({"job_id": f"j{i}", "job_title": "Data Analyst", "employer_name": f"E{i}",
+                         "job_city": "Bengaluru", "job_country": "IN", **kw})
+
+
+def test_skill_variants_merge():
+    assert canonical_skill("Postgres") == canonical_skill("postgreSQL ") == "PostgreSQL"
+    assert canonical_skill("MS-Excel") == canonical_skill("Advanced Excel") == "Excel"
+
+
+def test_hourly_text_pay_is_annualised_and_converted():
+    p = job(1)
+    f = PostingFacts(posting_id="j1", relevant=True, salary=SalaryMention(min=40, max=50, currency="USD", period="hour"))
+    value, src = posting_pay(p, f, "USD")
+    assert value == 45 * 2080 and src == "text"
+    value_inr, src = posting_pay(p, f, "INR")
+    assert src == "text_converted" and value_inr == pytest.approx(45 * 2080 * 85)
+
+
+def test_implausible_pay_dropped():
+    p = job(1, job_min_salary=6, job_max_salary=9, job_salary_period="YEAR")  # "6-9" meaning LPA
+    assert posting_pay(p, None, "INR") == (None, "implausible")
+
+
+def test_stats_skills_once_per_posting_and_percentiles():
+    posts = [job(i, job_min_salary=s, job_max_salary=s, job_salary_period="YEAR")
+             for i, s in enumerate([500000, 600000, 700000, 800000])] + [job(9)]
+    facts = {p.id: PostingFacts(posting_id=p.id, relevant=True, skills=["Postgres", "PostgreSQL", "SQL"])
+             for p in posts}
+    facts["j9"] = PostingFacts(posting_id="j9", relevant=False)
+    s = compute_stats(posts, facts, "INR", "year", set())
+    assert s["postings_relevant"] == 4
+    assert dict((k, c) for k, c, _ in s["skills"]) == {"PostgreSQL": 4, "SQL": 4}  # counted once per posting
+    assert (s["salary"]["p25"], s["salary"]["median"], s["salary"]["p75"]) == (575000, 650000, 725000)
+    assert s["salary"]["share_disclosing_pay_pct"] == 100.0
+
+
+def test_confidence_thresholds():
+    assert confidence_for(35, 100) == "High"
+    assert confidence_for(35, 15) == "Medium"  # whole sample thin -> capped
+    assert confidence_for(12, 100) == "Medium" and confidence_for(4, 100) == "Low"
+
+
+def _draft(key="skills.SQL", band=(1, 2)):
+    return MarketBriefDraft(
+        summary="s", insights=[Insight(category="skills", finding="f", evidence_key=key, evidence_postings=999,
+                                       confidence="High")],
+        recommendations=Recommendations(job_title="Data Analyst", salary_band_low=band[0], salary_band_high=band[1],
+                                        currency="INR", period="year", top_skills=["SQL"], rationale="r"),
+        hiring_outlook=HiringOutlook(rating="Competitive", reason="r"))
+
+
+@pytest.fixture
+def brief_fakes(fakes, monkeypatch):
+    """Extend the phase-3 fakes: batches return facts, the brief writer returns `draft`."""
+    state = {"draft": _draft()}
+    orig = graph.structured
+
+    class F:
+        def __init__(self, fn): self.fn = fn
+        def invoke(self, prompt): return self.fn(prompt)
+
+    def structured(schema):
+        if schema.__name__ == "BatchAnalysis":
+            def out(prompt):
+                import re
+                ids = re.findall(r"^\[(j\d+)\]", prompt, re.M)
+                return schema(postings=[PostingFacts(posting_id=i, relevant=True, skills=["SQL"]) for i in ids])
+            return F(out)
+        if schema.__name__ == "MarketBriefDraft":
+            return F(lambda p: state["draft"] if not isinstance(state["draft"], Exception) else (_ for _ in ()).throw(state["draft"]))
+        return orig(schema)
+
+    monkeypatch.setattr(graph, "structured", structured)
+    monkeypatch.setattr(analysis, "structured", structured)
+    return state
+
+
+def test_brief_evidence_comes_from_facts_not_model(brief_fakes):
+    app = graph.build_graph()
+    run(app, {"raw_request": "x", "user_id": "u"}, "b1")
+    out = run(app, Command_resume("software"), "b1")
+    ins = out["brief"].insights[0]
+    assert ins.evidence_postings == 15 and ins.confidence == "Medium"  # model said 999/High
+    assert out["brief"].recommendations.salary_band_low is None  # no pay data -> no band
+    assert "## Run notes" in out["brief_markdown"] and out["brief"].run_notes.questions_asked
+
+
+def test_unknown_fact_key_dropped_and_llm_failure_falls_back(brief_fakes):
+    brief_fakes["draft"] = _draft(key="skills.Cobol")
+    app = graph.build_graph()
+    run(app, {"raw_request": "x", "user_id": "u"}, "b2")
+    out = run(app, Command_resume("software"), "b2")
+    notes = out["brief"].run_notes.errors
+    assert any("Cobol" in e for e in notes)
+    assert out["brief"].insights and all(i.evidence_key in out_keys(out) for i in out["brief"].insights)
+
+    brief_fakes["draft"] = RuntimeError("both models down")
+    app = graph.build_graph()
+    run(app, {"raw_request": "x", "user_id": "u"}, "b3")
+    out = run(app, Command_resume("software"), "b3")
+    assert out["brief"].insights and any("deterministic" in e for e in out["brief"].run_notes.errors)
+
+
+def out_keys(out):
+    from app.stats import fact_table
+    return {f["key"] for f in fact_table(out["stats"])}
+
+
+def test_stated_currency_is_remembered_across_runs(brief_fakes, monkeypatch):
+    from langgraph.store.memory import InMemoryStore
+    inner = graph.structured
+
+    def structured(schema):
+        r = inner(schema)
+        if schema.__name__ != "IntakeAssessment":
+            return r
+        class W:
+            def invoke(self, p):
+                return r.invoke(p).model_copy(update={"stated_currency": "usd"})
+        return W()
+    monkeypatch.setattr(graph, "structured", structured)
+    store = InMemoryStore()
+    app = graph.build_graph(store=store)
+    run(app, {"raw_request": "x", "user_id": "alok", "stated_currency": "usd"}, "m1")
+    run(app, Command_resume("software"), "m1")
+    assert store.get(("preferences", "alok"), "defaults").value == {"currency": "USD"}
+    assert graph._prefs(store, "alok") == {"currency": "USD"}  # what the next run's intake sees
+
+
+def Command_resume(v):
+    from langgraph.types import Command
+    return Command(resume=v)
