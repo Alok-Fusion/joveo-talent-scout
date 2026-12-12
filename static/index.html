@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent Market Scout</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5d6678; --line:#e3e6ee; --bg:#f6f7fb; --card:#fff; --accent:#3b4fd8;
+          --hi:#1f7a4d; --hi-bg:#e6f4ec; --med:#8a5a00; --med-bg:#fdf3dc; --low:#5d6678; --low-bg:#eef0f4;
+          --bad:#b3261e; --bad-bg:#fbe9e7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 24px 8px; max-width:980px; margin:auto; }
+  h1 { margin:0; font-size:22px; } header p { margin:4px 0 0; color:var(--muted); }
+  main { max-width:980px; margin:auto; padding:8px 24px 48px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .card h2 { margin:0 0 10px; font-size:16px; }
+  form.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input[type=text], textarea, select { font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  input[type=text]:focus, textarea:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  #request { flex:1 1 320px; }
+  button { font:inherit; padding:9px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  label.check { color:var(--muted); display:flex; gap:6px; align-items:center; }
+  .examples { margin-top:8px; color:var(--muted); font-size:13px; }
+  .examples a { color:var(--accent); cursor:pointer; margin-right:10px; }
+  #log { list-style:none; margin:0; padding:0; font-size:14px; }
+  #log li { padding:4px 0 4px 22px; position:relative; border-bottom:1px dashed var(--line); }
+  #log li::before { content:"✓"; position:absolute; left:2px; color:var(--hi); }
+  #log li.err::before { content:"!"; color:var(--bad); font-weight:700; }
+  #log li.wait::before { content:"…"; color:var(--muted); }
+  #log code { color:var(--muted); font-size:12px; margin-right:6px; }
+  .q { margin-bottom:12px; } .q label { display:block; font-weight:600; margin-bottom:4px; }
+  .q input { width:100%; }
+  .grid2 { display:grid; grid-template-columns:150px 1fr; gap:8px 12px; align-items:center; }
+  .hidden { display:none; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; }
+  .High, .Favourable { background:var(--hi-bg); color:var(--hi); }
+  .Medium, .Competitive { background:var(--med-bg); color:var(--med); }
+  .Low { background:var(--low-bg); color:var(--low); }
+  .Hard { background:var(--bad-bg); color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .kv { display:grid; grid-template-columns:180px 1fr; gap:6px 12px; }
+  .kv div:nth-child(odd) { color:var(--muted); }
+  details { margin-top:10px; } summary { cursor:pointer; color:var(--accent); }
+  .notes li { margin-bottom:4px; }
+  .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .error { color:var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Talent Market Scout</h1>
+  <p>Type a role and a location. The agent asks if anything is unclear, searches live job postings and writes an evidence-backed market brief.</p>
+</header>
+<main>
+  <section class="card">
+    <form class="row" id="start-form">
+      <input type="text" id="request" placeholder="e.g. Data Analyst, Bangalore" autocomplete="off" required maxlength="300">
+      <label class="check"><input type="checkbox" id="review"> Let me review the search plan</label>
+      <button id="go" type="submit">Scout the market</button>
+    </form>
+    <div class="examples">Try:
+      <a data-ex="Data Analyst, Bangalore">Data Analyst, Bangalore</a>
+      <a data-ex="Engineer, Texas">Engineer, Texas</a>
+      <a data-ex="Senior DevOps Engineer, remote in India, pay in USD">Senior DevOps Engineer, remote in India, pay in USD</a>
+    </div>
+  </section>
+
+  <section class="card hidden" id="progress-card">
+    <h2>Progress</h2>
+    <ul id="log"></ul>
+  </section>
+
+  <section class="card hidden" id="clarify-card">
+    <h2>A few questions first</h2>
+    <form id="clarify-form"></form>
+  </section>
+
+  <section class="card hidden" id="plan-card">
+    <h2>Review the search plan</h2>
+    <form id="plan-form" class="grid2">
+      <label for="p-titles">Job titles</label><input type="text" id="p-titles">
+      <label for="p-location">Location</label><input type="text" id="p-location">
+      <label for="p-country">Country code</label><input type="text" id="p-country" maxlength="2">
+      <label for="p-date">Posted within</label>
+      <select id="p-date"><option value="week">last week</option><option value="month">last month</option><option value="all">any time</option></select>
+      <label for="p-feedback">Or tell it what to change</label><input type="text" id="p-feedback" placeholder="optional, e.g. include Business Intelligence Analyst">
+    </form>
+    <p id="p-rationale" style="color:var(--muted)"></p>
+    <div class="actions">
+      <button id="plan-approve" type="button">Approve and search</button>
+      <button id="plan-feedback-btn" type="button" class="ghost">Send feedback</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="brief-card"></section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let currency = "USD";  // INR uses lakh grouping (8,55,000); everything else 855,000
+const fmt = (n) => n == null ? "n/a" : Number(n).toLocaleString(currency === "INR" ? "en-IN" : "en-US", {maximumFractionDigits: 0});
+let threadId = null, lastPlan = null, lastBrief = null, lastMd = "";
+
+function log(msg, cls = "", node = "") {
+  const li = document.createElement("li");
+  li.className = cls;
+  li.innerHTML = (node ? `<code>${esc(node)}</code>` : "") + esc(msg);
+  $("log").appendChild(li);
+  return li;
+}
+function busy(on) { $("go").disabled = on; document.querySelectorAll("#clarify-card button, #plan-card button").forEach(b => b.disabled = on); }
+
+async function call(body) {
+  busy(true);
+  $("progress-card").classList.remove("hidden");
+  const waiting = log("Working…", "wait");
+  try {
+    const res = await fetch("/api/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if (!res.ok) { waiting.remove(); log((await res.json()).detail || res.statusText, "err"); return; }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (line) handle(JSON.parse(line), waiting);
+      }
+    }
+  } catch (e) { log("Connection problem: " + e.message, "err"); }
+  finally { waiting.remove(); busy(false); }
+}
+
+function handle(ev, waiting) {
+  if (ev.type === "thread") threadId = ev.thread_id;
+  else if (ev.type === "progress") $("log").insertBefore(Object.assign(document.createElement("li"), {innerHTML: `<code>${esc(ev.node)}</code>${esc(ev.message)}`}), waiting);
+  else if (ev.type === "error") log(ev.message, "err");
+  else if (ev.type === "interrupt" && ev.kind === "clarify") showClarify(ev);
+  else if (ev.type === "interrupt" && ev.kind === "review_plan") showPlan(ev.plan);
+  else if (ev.type === "done") showBrief(ev.brief, ev.markdown);
+}
+
+function showClarify(ev) {
+  const f = $("clarify-form");
+  f.innerHTML = ev.questions.map((q, i) =>
+    `<div class="q"><label for="a${i}">${esc(q)}</label><input type="text" id="a${i}" required autocomplete="off"></div>`).join("")
+    + `<button type="submit">Continue</button>`;
+  $("clarify-card").classList.remove("hidden");
+  $("a0").focus();
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const answers = ev.questions.map((_, i) => $("a" + i).value.trim());
+    $("clarify-card").classList.add("hidden");
+    ev.questions.forEach((q, i) => log(`You: ${answers[i]}`, "", "answer"));
+    call({thread_id: threadId, resume: answers});
+  };
+}
+
+function showPlan(plan) {
+  lastPlan = plan;
+  $("p-titles").value = plan.title_variants.join(", ");
+  $("p-location").value = plan.location;
+  $("p-country").value = plan.country_code;
+  $("p-date").value = plan.date_posted;
+  $("p-feedback").value = "";
+  $("p-rationale").textContent = plan.rationale;
+  $("plan-card").classList.remove("hidden");
+}
+$("plan-approve").onclick = () => {
+  const edited = {
+    title_variants: $("p-titles").value.split(",").map(s => s.trim()).filter(Boolean),
+    location: $("p-location").value.trim(), country_code: $("p-country").value.trim().toLowerCase(),
+    date_posted: $("p-date").value,
+  };
+  const changed = Object.keys(edited).some(k => JSON.stringify(edited[k]) !== JSON.stringify(lastPlan[k]));
+  $("plan-card").classList.add("hidden");
+  log(changed ? "You edited and approved the plan" : "You approved the plan", "", "plan");
+  call({thread_id: threadId, resume: changed ? {action: "edit", plan: edited} : {action: "approve"}});
+};
+$("plan-feedback-btn").onclick = () => {
+  const text = $("p-feedback").value.trim();
+  if (!text) { $("p-feedback").focus(); return; }
+  $("plan-card").classList.add("hidden");
+  log(`You: ${text}`, "", "plan");
+  call({thread_id: threadId, resume: {action: "feedback", text}});
+};
+
+function download(name, text, type) {
+  const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(new Blob([text], {type})), download: name});
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function showBrief(b, md) {
+  lastBrief = b; lastMd = md; currency = b.stats.salary.currency;
+  const r = b.recommendations, s = b.stats, sal = s.salary, rn = b.run_notes;
+  const outlookCls = b.hiring_outlook.rating.split(" ")[0];
+  const band = r.salary_band_low != null
+    ? `${fmt(r.salary_band_low)} – ${fmt(r.salary_band_high)} ${esc(r.currency)} per ${esc(r.period)}`
+    : `Not recommended: too few postings state pay`;
+  $("brief-card").innerHTML = `
+    <h2>${esc(b.role)}, ${esc(b.location)}</h2>
+    <p style="color:var(--muted);margin-top:-6px">${rn.postings_relevant} relevant postings (${rn.postings_fetched} fetched) · ${esc(b.generated_at)}</p>
+    <p>${esc(b.summary)}</p>
+    <p><b>Hiring outlook:</b> <span class="badge ${outlookCls}">${esc(b.hiring_outlook.rating)}</span> ${esc(b.hiring_outlook.reason)}</p>
+    <h2 style="margin-top:18px">Insights</h2>
+    <table><thead><tr><th>Area</th><th>Finding</th><th class="num">Postings</th><th>Confidence</th></tr></thead><tbody>
+    ${b.insights.map(i => `<tr><td>${esc(i.category)}</td><td>${esc(i.finding)}</td><td class="num">${i.evidence_postings}</td><td><span class="badge ${i.confidence}">${i.confidence}</span></td></tr>`).join("")}
+    </tbody></table>
+    <h2 style="margin-top:18px">Recommendations</h2>
+    <div class="kv">
+      <div>Job title</div><div>${esc(r.job_title)}</div>
+      <div>Salary band</div><div>${band}</div>
+      <div>Lead the JD with</div><div>${r.top_skills.map(esc).join(", ")}</div>
+      <div>Why</div><div>${esc(r.rationale)}</div>
+    </div>
+    <h2 style="margin-top:18px">Key numbers</h2>
+    <div class="kv">
+      <div>Pay (${esc(sal.currency)}/${esc(sal.period)})</div><div>${sal.median != null ? `median ${fmt(sal.median)}, middle 50% ${fmt(sal.p25)} – ${fmt(sal.p75)} (${sal.postings_with_pay} postings)` : "no pay data"}</div>
+      <div>Pay disclosed</div><div>${sal.share_disclosing_pay_pct}% of postings</div>
+      <div>Posted in last 7 days</div><div>${s.recency.posted_last_7_days} of ${s.recency.with_date}</div>
+      <div>Top employers</div><div>${s.employers.top.slice(0, 6).map(([e, c]) => `${esc(e)} (${c})`).join(", ")}</div>
+      <div>Top skills</div><div>${s.skills.slice(0, 10).map(([k, c]) => `${esc(k)} (${c})`).join(", ")}</div>
+    </div>
+    <details><summary>Run notes</summary><ul class="notes">
+      ${rn.questions_asked.length ? rn.questions_asked.map(q => `<li><b>Asked:</b> ${esc(q.question)}<br><b>Answer:</b> ${esc(q.answer)}</li>`).join("") : "<li>No clarifying questions were needed.</li>"}
+      ${rn.searches.map(x => `<li>Search "${esc(x.query)}" (${esc(x.date_posted)}): ${x.returned} results${x.cached ? " (cached)" : ""}</li>`).join("")}
+      ${rn.broaden_retries.map(x => `<li><b>Broadened:</b> ${esc(x)}</li>`).join("")}
+      ${rn.assumptions.map(x => `<li><b>Assumption:</b> ${esc(x)}</li>`).join("")}
+      ${rn.data_caveats.map(x => `<li><b>Caveat:</b> ${esc(x)}</li>`).join("")}
+      ${rn.errors.map(x => `<li class="error"><b>Handled:</b> ${esc(x)}</li>`).join("")}
+      <li>API credits used: ${rn.api_credits_used}</li>
+    </ul></details>
+    <p style="color:var(--muted);font-size:13px">Confidence: High = 30+ postings behind the finding, Medium = 10–29, Low = under 10.</p>
+    <div class="actions">
+      <button type="button" class="ghost" id="dl-json">Download JSON</button>
+      <button type="button" class="ghost" id="dl-md">Download Markdown</button>
+    </div>`;
+  $("brief-card").classList.remove("hidden");
+  const slug = (b.role + "-" + b.location).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  $("dl-json").onclick = () => download(`brief-${slug}.json`, JSON.stringify(lastBrief, null, 2), "application/json");
+  $("dl-md").onclick = () => download(`brief-${slug}.md`, lastMd, "text/markdown");
+  $("brief-card").scrollIntoView({behavior: "smooth"});
+}
+
+$("start-form").onsubmit = (e) => {
+  e.preventDefault();
+  const request = $("request").value.trim();
+  if (!request) return;
+  threadId = null;
+  $("log").innerHTML = "";
+  ["clarify-card", "plan-card", "brief-card"].forEach(id => $(id).classList.add("hidden"));
+  log(`Request: ${request}`, "", "you");
+  call({request, review_plan: $("review").checked, user_id: localStorage.getItem("scout-user") || "demo"});
+};
+document.querySelectorAll("[data-ex]").forEach(a => a.onclick = () => { $("request").value = a.dataset.ex; $("request").focus(); });
+if (!localStorage.getItem("scout-user")) localStorage.setItem("scout-user", crypto.randomUUID());
+</script>
+</body>
+</html>
