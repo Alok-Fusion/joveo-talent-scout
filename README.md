@@ -4,7 +4,6 @@ A human-in-the-loop agent built with **LangGraph** and **LangChain**. It turns a
 
 The agent asks the user when the request is unclear, searches live job postings through a tool the model calls itself, and analyses them in parallel batches. It returns the brief as JSON and as Markdown. Every number in the brief is computed in Python from the fetched postings, and those postings are saved next to the brief.
 
-- **Write-up:** [WRITEUP.md](WRITEUP.md)
 - **Sample runs:** [samples/](samples/)
 
 ---
