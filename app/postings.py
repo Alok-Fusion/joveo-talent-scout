@@ -128,6 +128,23 @@ def dedupe(existing: list[Posting], new: list[Posting]) -> tuple[list[Posting], 
     return merged, dropped
 
 
+_FILLER = {
+    "senior", "sr", "junior", "jr", "lead", "principal", "staff", "associate", "assistant",
+    "i", "ii", "iii", "iv", "intern", "trainee", "head", "of", "and", "the", "a", "in", "for",
+}
+
+
+def _core_words(title: str) -> set[str]:
+    return {w.rstrip("s") for w in _norm(title).split() if w not in _FILLER}
+
+
+def is_relevant(title: str, variants: list[str]) -> bool:
+    """A posting counts as relevant if its title contains every core word of at least
+    one planned title variant ("Senior Lead Data Analyst" matches "Data Analyst")."""
+    words = _core_words(title)
+    return any((core := _core_words(v)) and core <= words for v in variants)
+
+
 def days_old(p: Posting, now: datetime | None = None) -> int | None:
     if not p.posted_at:
         return None
