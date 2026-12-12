@@ -46,10 +46,12 @@ def fakes(monkeypatch):
     monkeypatch.setattr(graph, "structured", outputs_for)
     monkeypatch.setattr(analysis, "structured", outputs_for)
     rounds = itertools.count(1)
+    # Fake tool-calling model: one search on its first turn of each round, then it stops.
     monkeypatch.setattr(graph, "with_tools", lambda tools: FakeStructured(
-        lambda p: AIMessage(content="", tool_calls=[
+        lambda msgs: AIMessage(content="", tool_calls=[
             {"name": "search_jobs", "id": "c1",
-             "args": {"query": f"Software Engineer in Austin round {next(rounds)}", "num_pages": 2}}])))
+             "args": {"query": f"Software Engineer in Austin round {next(rounds)}", "num_pages": 2}}])
+        if len(msgs) == 1 else AIMessage(content="done")))
 
     ids = itertools.count()
 
@@ -116,9 +118,30 @@ def test_budget_guard(fakes, monkeypatch):
 
 def test_repeated_query_is_not_refetched(fakes, monkeypatch):
     monkeypatch.setattr(graph, "with_tools", lambda tools: FakeStructured(
-        lambda p: AIMessage(content="", tool_calls=[
+        lambda msgs: AIMessage(content="", tool_calls=[
             {"name": "search_jobs", "id": "c", "args": {"query": "same query", "num_pages": 1}}])))
     app = graph.build_graph()
     run(app, {"raw_request": "x", "user_id": "u"}, "t6")
     out = run(app, Command(resume="software"), "t6")
     assert fakes["search"] == 1 and out["fetch_rounds"] == 3
+
+
+def test_single_call_model_loops_through_titles(fakes, monkeypatch):
+    """A model that makes one call per turn still searches every title (gpt-oss on Groq)."""
+    seen = []
+
+    def one_call_per_turn(msgs):
+        done = {m.content.split("'")[1] for m in msgs[1:] if hasattr(m, "tool_call_id")}
+        todo = [t for t in PLAN.title_variants if f"{t} in Austin, Texas" not in done]
+        if not todo:
+            return AIMessage(content="done")
+        q = f"{todo[0]} in Austin, Texas"
+        seen.append(q)
+        return AIMessage(content="", tool_calls=[{"name": "search_jobs", "id": q, "args": {"query": q}}])
+
+    monkeypatch.setattr(graph, "with_tools", lambda tools: FakeStructured(one_call_per_turn))
+    app = graph.build_graph()
+    run(app, {"raw_request": "x", "user_id": "u"}, "t7")
+    out = run(app, Command(resume="software"), "t7")
+    first_round = [s["query"] for s in out["search_log"] if s["round"] == 1]
+    assert first_round == ["Software Engineer in Austin, Texas", "Software Developer in Austin, Texas"]

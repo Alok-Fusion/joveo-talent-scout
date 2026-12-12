@@ -1,0 +1,307 @@
+{
+  "summary": "The Austin market for Software Engineer features 42 unique postings driven by 37 distinct employers. Compensation is visible in 8 of 42 postings, highlighting a median pay of 200,082 USD per year.",
+  "insights": [
+    {
+      "category": "demand",
+      "finding": "Out of 42 dated postings, 34 were posted in the last 7 days with a median age of 3.0 days.",
+      "evidence_key": "demand.recency",
+      "evidence_postings": 42,
+      "confidence": "High"
+    },
+    {
+      "category": "competition",
+      "finding": "There are 37 distinct employers active in this market, led by Charles Schwab with 5 postings.",
+      "evidence_key": "competition.employers",
+      "evidence_postings": 42,
+      "confidence": "High"
+    },
+    {
+      "category": "compensation",
+      "finding": "Only 8 of 42 postings state pay, which is a relatively thin disclosure rate of 19.0%.",
+      "evidence_key": "compensation.disclosure",
+      "evidence_postings": 42,
+      "confidence": "High"
+    },
+    {
+      "category": "skills",
+      "finding": "Java is the most requested skill, appearing in 19 of 42 postings.",
+      "evidence_key": "skills.Java",
+      "evidence_postings": 19,
+      "confidence": "Medium"
+    },
+    {
+      "category": "skills",
+      "finding": "AWS is requested in 14 of 42 postings, making it a key cloud infrastructure requirement.",
+      "evidence_key": "skills.AWS",
+      "evidence_postings": 14,
+      "confidence": "Medium"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band_low": 166700.0,
+    "salary_band_high": 225124.0,
+    "currency": "USD",
+    "period": "year",
+    "top_skills": [
+      "Java",
+      "AWS",
+      "Python",
+      "GCP",
+      "React",
+      "TypeScript"
+    ],
+    "rationale": "The recommended title provides broad reach while aligning with local employer demand. The salary band reflects the middle 50% range of the available pay transparency data."
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "There are 37 distinct employers chasing talent with 34 of 42 postings published in the last 7 days."
+  },
+  "role": "Software Engineer",
+  "location": "Austin",
+  "generated_at": "2026-12-12T16:14:21+00:00",
+  "run_notes": {
+    "questions_asked": [
+      {
+        "question": "Which engineering discipline are you hiring for? Options: software, civil, mechanical, electrical, chemical, or other.",
+        "answer": "Software"
+      },
+      {
+        "question": "Do you want candidates from a specific city in Texas (e.g., Austin, Dallas, Houston) or from anywhere in the state?",
+        "answer": "Austin"
+      }
+    ],
+    "assumptions": [],
+    "searches": [
+      {
+        "round": 1,
+        "query": "Software Engineer in Austin",
+        "date_posted": "month",
+        "pages": 2,
+        "returned": 20,
+        "new_unique": 20,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 1,
+        "query": "Software Developer in Austin",
+        "date_posted": "month",
+        "pages": 1,
+        "returned": 10,
+        "new_unique": 3,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 1,
+        "query": "Full Stack Engineer in Austin",
+        "date_posted": "month",
+        "pages": 1,
+        "returned": 10,
+        "new_unique": 10,
+        "cached": false,
+        "error": null
+      },
+      {
+        "round": 1,
+        "query": "Back End Developer in Austin",
+        "date_posted": "month",
+        "pages": 1,
+        "returned": 10,
+        "new_unique": 10,
+        "cached": false,
+        "error": null
+      }
+    ],
+    "postings_fetched": 43,
+    "postings_analysed": 43,
+    "postings_relevant": 42,
+    "broaden_retries": [],
+    "api_credits_used": 5,
+    "errors": [],
+    "data_caveats": [
+      "Only 8 of 42 postings state pay; the salary band is indicative.",
+      "Pay is annualised from hourly (x2080), daily (x260), weekly (x52) or monthly (x12) figures, using the midpoint of each posting's range. Currency comes from the posting's country when the API gives none."
+    ]
+  },
+  "stats": {
+    "postings_fetched": 43,
+    "postings_relevant": 42,
+    "postings_excluded_as_irrelevant": 1,
+    "recency": {
+      "with_date": 42,
+      "median_days_old": 3.0,
+      "posted_last_7_days": 34,
+      "posted_last_30_days": 42
+    },
+    "employers": {
+      "distinct": 37,
+      "top": [
+        [
+          "Charles Schwab",
+          5
+        ],
+        [
+          "Procore",
+          2
+        ],
+        [
+          "Quantiq",
+          1
+        ],
+        [
+          "Amazon.com Services LLC",
+          1
+        ],
+        [
+          "PURVIEW",
+          1
+        ],
+        [
+          "CLEAR - Corporate",
+          1
+        ],
+        [
+          "Intel",
+          1
+        ],
+        [
+          "Saragossa",
+          1
+        ],
+        [
+          "NVIDIA",
+          1
+        ],
+        [
+          "T1 Energy",
+          1
+        ]
+      ]
+    },
+    "top_titles": [
+      [
+        "Senior Java Software Engineer",
+        1
+      ],
+      [
+        "Software Developer- New Graduate",
+        1
+      ],
+      [
+        "Software Development Engineer II, Amazon Flex, Last Mile - UTX",
+        1
+      ],
+      [
+        "Senior AI Software Engineer with Java",
+        1
+      ],
+      [
+        "Staff Software Engineer",
+        1
+      ]
+    ],
+    "remote_share_pct": 0.0,
+    "skills": [
+      [
+        "Java",
+        19,
+        45.2
+      ],
+      [
+        "AWS",
+        14,
+        33.3
+      ],
+      [
+        "Python",
+        13,
+        31.0
+      ],
+      [
+        "GCP",
+        9,
+        21.4
+      ],
+      [
+        "React",
+        9,
+        21.4
+      ],
+      [
+        "TypeScript",
+        9,
+        21.4
+      ],
+      [
+        "Spring Boot",
+        8,
+        19.0
+      ],
+      [
+        "Kubernetes",
+        8,
+        19.0
+      ],
+      [
+        "C#",
+        6,
+        14.3
+      ],
+      [
+        "Kafka",
+        6,
+        14.3
+      ],
+      [
+        "Azure",
+        6,
+        14.3
+      ],
+      [
+        "Angular",
+        6,
+        14.3
+      ],
+      [
+        "PostgreSQL",
+        6,
+        14.3
+      ],
+      [
+        "C++",
+        5,
+        11.9
+      ],
+      [
+        "SQL",
+        5,
+        11.9
+      ]
+    ],
+    "salary": {
+      "currency": "USD",
+      "period": "year",
+      "postings_with_pay": 8,
+      "share_disclosing_pay_pct": 19.0,
+      "sources": {
+        "none": 34,
+        "text": 8
+      },
+      "p25": 166700,
+      "median": 200082,
+      "p75": 225124,
+      "min": 118560,
+      "max": 314750
+    },
+    "seniority": {
+      "senior": 26,
+      "entry": 2,
+      "mid": 8,
+      "lead": 4,
+      "unknown": 2
+    },
+    "postings_analysed_by_llm": 43
+  }
+}

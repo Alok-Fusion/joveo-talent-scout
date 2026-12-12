@@ -23,6 +23,8 @@ from __future__ import annotations
 import json
 import uuid
 
+from langchain_core.messages import HumanMessage, ToolMessage
+
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
@@ -139,44 +141,45 @@ def review_plan(state: ScoutState) -> dict:
     return {"plan_feedback": None}
 
 
+MAX_TOOL_TURNS = 6  # model turns per fetch round (each turn may hold one or more tool calls)
+
+
 def fetch(state: ScoutState) -> dict:
-    """Let the model choose the search_jobs calls for this round, run them, dedupe."""
+    """A small tool-calling loop: the model calls search_jobs, reads each result summary,
+    and decides whether to search another title or stop.
+
+    A loop (not one batch of calls) because some models, including gpt-oss on Groq,
+    emit only one tool call per turn. The code still owns the guard rails: the plan's
+    country/recency, no repeated query, and the API credit budget.
+    """
     plan = state["plan"]
     rnd = state.get("fetch_rounds", 0) + 1
     credits_used = state.get("credits_used", 0)
     tried = {(s["query"].lower(), s["date_posted"]) for s in state.get("search_log", [])}
-
-    ai = with_tools([search_jobs]).invoke(
-        prompts.FETCH.format(
-            plan=plan.model_dump_json(),
-            round=rnd,
-            tried=_tried(state) or "nothing yet",
-            relevant=state.get("relevant_count", 0),
-            target=plan.target_postings,
-            credits_left=config.MAX_API_CALLS_PER_RUN - credits_used,
-        )
-    )
-    calls = [c for c in ai.tool_calls if c["name"] == "search_jobs"]
-    if not calls:  # model answered without calling the tool: fall back to the plan
-        calls = [{"name": "search_jobs", "id": str(uuid.uuid4()),
-                  "args": {"query": f"{t} in {plan.location}", "num_pages": 2 if i == 0 else 1}}
-                 for i, t in enumerate(plan.title_variants)]
-
     postings: list[Posting] = list(state.get("postings", []))
     log, errors, dropped = [], [], state.get("duplicates_dropped", 0)
-    for call in calls:
-        args = dict(call["args"])
-        # The plan, not the model, owns country/recency/remote, so every call in a
-        # round is comparable; the model owns queries and page counts.
+
+    def untried() -> list[str]:
+        return [t for t in plan.title_variants
+                if (f"{t} in {plan.location}".lower(), plan.date_posted) not in tried]
+
+    def relevant_now() -> int:
+        return sum(is_relevant(p.title, plan.title_variants) for p in postings)
+
+    def run_call(call: dict) -> str:
+        """Execute one tool call under the guard rails; return the text the model sees."""
+        nonlocal postings, credits_used, dropped
+        args = dict(call.get("args") or {})
+        # The plan owns country/recency/remote so every call in a round is comparable;
+        # the model owns the query wording and page counts.
         args.update(country=plan.country_code, date_posted=plan.date_posted, remote_only=plan.remote_only)
         key = (str(args.get("query", "")).lower(), plan.date_posted)
         if key in tried:
-            continue
+            return f"Skipped: '{args.get('query')}' was already searched with these settings."
         left = config.MAX_API_CALLS_PER_RUN - credits_used
         if left <= 0:
-            errors.append("API credit budget for this run used up; skipped remaining searches.")
-            break
-        args["num_pages"] = max(1, min(int(args.get("num_pages", 1)), left))
+            return "Skipped: the API credit budget for this run is used up. Stop searching."
+        args["num_pages"] = max(1, min(int(args.get("num_pages") or 1), left))
         msg = search_jobs.invoke({"type": "tool_call", "id": call.get("id") or str(uuid.uuid4()),
                                   "name": "search_jobs", "args": args})
         art = msg.artifact
@@ -190,9 +193,29 @@ def fetch(state: ScoutState) -> dict:
                     "cached": art.get("cached", False), "error": art.get("error")})
         if art.get("error"):
             errors.append(f"search '{args['query']}': {art['error']}")
+        return (f"{msg.content} {len(new) - d} were new. Unique relevant so far: {relevant_now()}. "
+                f"Credits left: {config.MAX_API_CALLS_PER_RUN - credits_used}. Not yet searched: {untried() or 'none'}.")
 
-    relevant = sum(is_relevant(p.title, plan.title_variants) for p in postings)
-    return {"postings": postings, "relevant_count": relevant, "fetch_rounds": rnd,
+    model = with_tools([search_jobs])
+    messages: list = [HumanMessage(prompts.FETCH.format(
+        plan=plan.model_dump_json(), round=rnd, tried=_tried(state) or "nothing yet",
+        untried=untried() or "none", relevant=relevant_now(), target=plan.target_postings,
+        credits_left=config.MAX_API_CALLS_PER_RUN - credits_used,
+    ))]
+    for turn in range(MAX_TOOL_TURNS):
+        ai = model.invoke(messages)
+        calls = [c for c in ai.tool_calls if c["name"] == "search_jobs"]
+        if not calls:
+            if turn == 0:  # the model never called the tool: fall back to the plan
+                for i, t in enumerate(untried()):
+                    run_call({"args": {"query": f"{t} in {plan.location}", "num_pages": 2 if i == 0 else 1}})
+            break
+        messages.append(ai)
+        messages += [ToolMessage(run_call(c), tool_call_id=c["id"]) for c in calls]
+        if credits_used >= config.MAX_API_CALLS_PER_RUN or relevant_now() >= plan.target_postings:
+            break
+
+    return {"postings": postings, "relevant_count": relevant_now(), "fetch_rounds": rnd,
             "credits_used": credits_used, "duplicates_dropped": dropped,
             "search_log": log, "api_errors": errors}
 

@@ -52,14 +52,16 @@ FETCH = """You gather live job postings with the search_jobs tool.
 Plan: {plan}
 Fetch round: {round} (1 = first search; higher = broadened search)
 Already tried: {tried}
+Title variants NOT yet searched with these settings: {untried}
 Unique relevant postings so far: {relevant} (aim for {target})
 API credits left this run: {credits_left} (each page costs 1)
 
-Make the search_jobs calls for this round now, in one response:
-- One call per title variant you still need, query = "<title> in <location>".
-- Use num_pages 2-3 for the main title and 1 for the others; stay within the credits left.
-- Use the plan's country code and date_posted. Do not repeat a query already tried
-  with the same settings.
+Search now with search_jobs. After each call you will see what it found, and you can
+call it again. Work through the titles that are NOT yet searched, one call each,
+query = "<title> in <location>":
+- num_pages: 2-3 for the main title, 1 for each other title; stay within the credits left.
+- Stop (reply with no tool call) when every useful title has been searched, or you
+  already have the target number of relevant postings, or credits run out.
 """
 
 BROADEN = """A job search found too few relevant postings. Widen the plan.
@@ -111,7 +113,9 @@ Write:
   findings a client can act on over trivia (skip "0% remote" unless remote matters). Each
   cites exactly one FACTS key in evidence_key (copied exactly, e.g. "skills.SQL") and
   quotes its numbers. No number that is not in FACTS. If pay data is thin, say so.
-- recommendations: job_title (from the common titles); salary band from the pay facts
+- recommendations: job_title = the plain title most of the relevant postings use
+  (e.g. "Software Engineer"), with a seniority word only if the user asked for one;
+  never a niche variant built from one employer's ad; salary band from the pay facts
   (usually P25-P75, or median-P75 if the market is competitive) in {currency} per
   {period}, or null if fewer than {min_pay} postings state pay; 3-6 top skills to lead the JD with, taken
   from the skills facts, most requested first; a short rationale.

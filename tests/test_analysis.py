@@ -144,3 +144,53 @@ def test_stated_currency_is_remembered_across_runs(brief_fakes, monkeypatch):
 def Command_resume(v):
     from langgraph.types import Command
     return Command(resume=v)
+
+
+# ------------------------------------------------------------------ edge cases (spec step 6)
+def test_more_than_200_postings_are_batched_and_merged(brief_fakes, monkeypatch):
+    """250 postings -> 17 parallel batches of <=15; every posting analysed exactly once."""
+    import itertools
+    from app import jobs_api
+    ids = itertools.count()
+
+    def big_search(query, country, date_posted="month", num_pages=1, remote_only=False):
+        jobs = [from_jsearch({"job_id": f"j{(n := next(ids))}", "job_title": "Software Engineer",
+                              "employer_name": f"Co{n}", "job_city": "Austin"}) for _ in range(250)]
+        return jobs, {"cached": False, "credits": 1, "raw_count": 250}
+
+    monkeypatch.setattr(jobs_api, "search", big_search)
+    app = graph.build_graph()
+    run(app, {"raw_request": "x", "user_id": "u"}, "e1")
+    out = run(app, Command_resume("software"), "e1")
+    assert len(out["postings"]) == 250
+    assert len(out["batch_results"]) == 250 and len({f["posting_id"] for f in out["batch_results"]}) == 250
+    assert out["stats"]["postings_relevant"] == 250 and out["brief"].insights[0].confidence == "High"
+
+
+def test_jobs_api_down_still_returns_a_brief(brief_fakes, monkeypatch):
+    """Every search fails (rate limit / timeout): no crash, retries used, errors reported."""
+    from app import jobs_api
+
+    def down(*a, **k):
+        raise jobs_api.JobsAPIError("HTTP 429: rate limited, gave up after 3 attempts")
+
+    monkeypatch.setattr(jobs_api, "search", down)
+    app = graph.build_graph()
+    run(app, {"raw_request": "x", "user_id": "u"}, "e2")
+    out = run(app, Command_resume("software"), "e2")
+    b = out["brief"]
+    assert out["fetch_rounds"] == 3 and b.run_notes.postings_relevant == 0
+    assert b.hiring_outlook.rating == "Hard to fill" and b.recommendations.salary_band_low is None
+    assert any("429" in e for e in b.run_notes.errors)
+    assert any("Thin sample" in c for c in b.run_notes.data_caveats)
+
+
+def test_mixed_hourly_annual_and_missing_pay():
+    """Hourly + annual + no-pay postings land in one annual figure; missing pay is just not counted."""
+    posts = [job(1, job_min_salary=50, job_max_salary=50, job_salary_period="HOUR", job_country="US"),
+             job(2, job_min_salary=120000, job_max_salary=120000, job_salary_period="YEAR", job_country="US"),
+             job(3, job_country="US")]
+    facts = {p.id: PostingFacts(posting_id=p.id, relevant=True) for p in posts}
+    sal = compute_stats(posts, facts, "USD", "year", set())["salary"]
+    assert sal["postings_with_pay"] == 2 and sal["share_disclosing_pay_pct"] == 66.7
+    assert sal["min"] == 104000 and sal["max"] == 120000  # 50/h x 2080
