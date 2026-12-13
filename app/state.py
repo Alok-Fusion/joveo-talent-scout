@@ -18,7 +18,6 @@ class ScoutState(TypedDict, total=False):
     # --- input ------------------------------------------------------------
     raw_request: str  # what the user typed, e.g. "Engineer, Texas"
     user_id: str  # key for long-term preferences in the Store
-    llm_usage_start: dict  # model-call counters when the run started (see llm.usage_since)
     review_plan: bool  # True -> pause so the user can approve/edit the plan
 
     # --- intake + clarification (human-in-the-loop #1) -----------------------

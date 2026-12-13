@@ -13,14 +13,16 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
+from langgraph.config import get_config
 from langgraph.store.base import BaseStore
 from langgraph.types import Send
 
 from app import config, prompts
-from app.llm import structured, usage_since
+from app.llm import structured, usage_for
 from app.postings import Posting, is_relevant, requirements_excerpt
 from app.schemas import (
     BatchAnalysis,
@@ -33,7 +35,7 @@ from app.schemas import (
     RunNotes,
 )
 from app.state import ScoutState
-from app.stats import compute_stats, confidence_for, fact_table, outlook_rating, outlook_signals
+from app.stats import compute_stats, confidence_for, fact_table, outlook_rating, outlook_signals, plural
 
 PREFS_NS = "preferences"
 
@@ -159,7 +161,7 @@ def _fallback_draft(stats: dict, facts: list[dict], req) -> MarketBriefDraft:
     sal = stats["salary"]
     return MarketBriefDraft(
         summary=(
-            f"{'No' if n == 0 else f'Only {n}'} relevant postings were found for {req.role} in {req.location}; "
+            f"{'No relevant postings were' if n == 0 else 'Only ' + plural(n, 'relevant posting') + (' was' if n == 1 else ' were')} found for {req.role} in {req.location}; "
             "this is too little evidence for a reliable market read."
             if n < config.MIN_POSTINGS
             else f"{n} relevant postings were found for {req.role} in {req.location}. "
@@ -186,6 +188,47 @@ def _fallback_draft(stats: dict, facts: list[dict], req) -> MarketBriefDraft:
         ),
         hiring_outlook=HiringOutlook(rating=outlook_rating(stats)[0], reason=outlook_rating(stats)[1]),
     )
+
+
+_WORD_NUMBERS = {
+    w: i
+    for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen twenty".split()
+    )
+    if i >= 2  # "one" is too often not a count ("one of the ...")
+}
+_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _numbers(text: str) -> set[float]:
+    out = set()
+    for m in _NUM.findall(text):
+        try:
+            out.add(float(m.replace(",", "")))
+        except ValueError:
+            continue
+    return out
+
+
+def unverified_numbers(prose: list[str], sources: list[str]) -> list[str]:
+    """Numbers the model wrote that appear nowhere in the facts it was given.
+
+    The model may round (32.4% -> 32%) and turn shares into percentages (0.62 -> 62%),
+    so those forms count as verified. Years are ignored. Word numbers ("four firms") are
+    checked too: that is how a regrouping slip shows up."""
+    allowed: set[float] = set()
+    for v in _numbers(" ".join(sources)):
+        allowed |= {v, round(v), round(v, 1), round(v * 100), round(v * 100, 1)}
+    flagged = []
+    for text in prose:
+        for v in _numbers(text):
+            if v not in allowed and not (1990 <= v <= 2100):
+                flagged.append(f"{v:g}")
+        for word in re.findall(r"[a-z]+", text.lower()):
+            if word in _WORD_NUMBERS and _WORD_NUMBERS[word] not in allowed:
+                flagged.append(f"'{word}'")
+    return sorted(set(flagged))
 
 
 def write_brief(state: ScoutState, *, store: BaseStore) -> dict:
@@ -216,6 +259,14 @@ def write_brief(state: ScoutState, *, store: BaseStore) -> dict:
             errors.append(f"brief writer failed, used deterministic brief: {type(exc).__name__}")
     if draft is None:
         draft = _fallback_draft(stats, facts, req)
+    else:
+        # The model wrote prose around the facts; check every number it used is in them.
+        prose = [draft.summary, draft.hiring_outlook.reason, draft.recommendations.rationale]
+        prose += [i.finding for i in draft.insights]
+        sources = [f["fact"] for f in facts] + [json.dumps(outlook_signals(stats)), rule_reason, req.role]
+        bad = unverified_numbers(prose, sources)
+        if bad:
+            errors.append("numbers in the brief text not found in the facts (check before quoting): " + ", ".join(bad))
 
     # Evidence counts and confidence come from the fact table, not the model.
     insights = []
@@ -282,7 +333,7 @@ def write_brief(state: ScoutState, *, store: BaseStore) -> dict:
             postings_relevant=stats["postings_relevant"],
             broaden_retries=state.get("broaden_notes", []),
             api_credits_used=state.get("credits_used", 0),
-            llm_calls=usage_since(state.get("llm_usage_start") or {}),
+            llm_calls=usage_for(get_config().get("configurable", {}).get("thread_id", "unknown")),
             errors=errors,
             data_caveats=_caveats(state, stats),
         ),

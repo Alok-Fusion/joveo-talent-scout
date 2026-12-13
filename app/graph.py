@@ -33,7 +33,7 @@ from langgraph.types import interrupt
 
 from app import config, prompts
 from app.analysis import analyse_batch, fan_out, merge_stats, write_brief
-from app.llm import structured, usage_snapshot, with_tools
+from app.llm import structured, with_tools
 from app.postings import Posting, dedupe, is_relevant
 from app.schemas import IntakeAssessment, SearchPlan
 from app.state import ScoutState
@@ -81,9 +81,6 @@ def _tried(state: ScoutState) -> list[str]:
 # ---------------------------------------------------------------- nodes
 def intake(state: ScoutState, *, store: BaseStore) -> dict:
     """Normalise the request and decide whether it is clear enough to search."""
-    # First pass of a run: remember the model-call counters, so the brief can report
-    # which model(s) answered during this run.
-    start = {} if state.get("llm_usage_start") is not None else {"llm_usage_start": usage_snapshot()}
     rounds = state.get("clarify_rounds", 0)
     result: IntakeAssessment = structured(IntakeAssessment).invoke(
         prompts.INTAKE.format(
@@ -101,7 +98,6 @@ def intake(state: ScoutState, *, store: BaseStore) -> dict:
         "request": result.request,
         "is_clear": is_clear,
         "pending_questions": [] if is_clear else result.questions[:3],
-        **start,
     }
     if is_clear:  # record assumptions once, on the final intake pass
         update["assumptions"] = result.assumptions

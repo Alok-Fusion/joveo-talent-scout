@@ -128,7 +128,7 @@ python -m app.cli "Engineer, Texas" --answers "Software" "Austin" --save samples
 **Tests** (offline: the LLM and jobs API are faked, so they test the graph logic and cost nothing):
 
 ```bash
-pytest -q        # 26 tests, about half a second
+pytest -q        # 30 tests, about half a second
 ruff check app tests
 ```
 
@@ -176,7 +176,7 @@ High is capped at Medium when the whole sample is under 20 postings.
 
 A small sample from a search that was never broadened does not count as scarcity. It only lowers the confidence tags.
 
-**5c. Model calls are counted.** Every LLM call goes through a counter in [app/llm.py](app/llm.py), and the brief's run notes list calls per model, for example `groq:openai/gpt-oss-120b ×1, gemini:gemini-2.5-flash ×13`. That makes fallbacks visible. The committed samples were generated after Groq's free daily token limit ran out, so most of their calls went to the Gemini fallback. The counter is per process, so two runs at the same time on one server would share counts.
+**5c. Model calls are counted.** Every LLM call goes through a counter in [app/llm.py](app/llm.py), and the brief's run notes list calls per model, for example `groq:openai/gpt-oss-120b ×1, gemini:gemini-2.5-flash ×13`. That makes fallbacks visible. The committed samples were generated after Groq's free daily token limit ran out, so most of their calls went to the Gemini fallback. Counts are kept per run, keyed by the LangGraph `thread_id` (LangGraph passes it down to every model call a node makes), so two people using the server at once never mix counts.
 
 **6. Fetch is a tool-calling loop, not a single call.** Testing showed gpt-oss on Groq returns only one tool call per turn, even with parallel calls enabled, so the agent was searching only the main title. Now the model searches, reads a short summary (new postings, relevant so far, credits left, titles not yet searched), and decides whether to search again or stop. Code keeps the guard rails: the plan fixes country, recency and remote; the same query is never searched twice; and a run spends at most 12 API credits.
 
@@ -219,13 +219,13 @@ tests/              offline tests (graph routing, pauses, edge cases, stats)
 - **Demand side only.** The data is job postings, not candidates. "Hard to fill" really means "few postings" or "many employers competing", not measured talent scarcity.
 - **Pay is often missing,** especially in India (2 of 37 Bangalore postings in the sample). Bands from small samples are tagged Low, and no band is given below 3 data points.
 - **Currency is inferred** from the posting's country because JSearch doesn't give one. FX rates are fixed approximations.
-- **Neighbouring roles:** fixed after an earlier version let Business Analyst postings into the Data Analyst brief (18 of 70). The plan and relevance prompts now name the neighbouring roles to exclude. A hand check of the new sample found 2 real Data Analyst postings wrongly excluded (their descriptions mention ML) out of 17 exclusions. Relevance is still a model judgement, not a rule.
+- **Neighbouring roles:** fixed after an earlier version let Business Analyst postings into the Data Analyst brief (18 of 70). The plan and relevance prompts now name the neighbouring roles to exclude. A hand check of all 17 exclusions in the new sample found every one correct. The two that looked wrong, Danaher "Data Analyst" ads, turned out to be ML-pipeline jobs (TensorFlow, SageMaker, model training). Relevance is still a model judgement, not a rule.
 - **Free LLM quotas are small.** Each run sends about 10 analysis batches of roughly 9k tokens. Groq's free tier allows 200k tokens a day, so that is a few full runs before everything goes to Gemini, which has its own daily cap. When both are exhausted, the run stops with a clear "rate-limited" message and keeps its state.
 - **The title-match relevance** used for the "enough postings?" decision is strict: it needs every core word of a planned title, so it can undercount and trigger broadening that isn't needed.
 - **Memory doesn't persist across restarts.** `MemorySaver` and `InMemoryStore` live in the server process, so paused runs and saved preferences are lost on restart. A Postgres or SQLite checkpointer and store would fix that.
 - **Free-tier limits:** JSearch allows 200 requests a month, and each run is capped at 12. Very large markets are sampled, not counted in full.
-- **Employer names aren't merged.** The raw Bangalore results had both "ABB" and "Abb India Limited". Both were excluded as other roles, so no sample is affected, but such a pair would count as two employers.
-- **Prose can miscount.** Tables, tags and counts come from code, but the summary sentences are model text. The prompt forbids regrouping or recounting facts; nothing yet checks the prose automatically.
+- **Employer names are merged conservatively.** Legal-form and country words are dropped before counting, so "ABB", "ABB Ltd." and "Abb India Limited" count as one employer. Different brand spellings ("Amazon" and "Amazon.com Services") still count as two.
+- **Prose is checked, not corrected.** Tables, tags and counts come from code, but the summary sentences are model text. After the brief is written, code pulls every number (including words like "four") out of the summary, insights and rationale. Any number not found in the facts it was given is listed in the run notes as "check before quoting". It flags; it doesn't rewrite. Both committed samples pass with nothing flagged.
 - **The web UI has no login.** The user id for remembered preferences is a random id kept in the browser.
 
 ## Security

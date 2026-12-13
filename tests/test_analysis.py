@@ -260,3 +260,63 @@ def test_outlook_rules():
     assert outlook_rating(_outlook_stats(40, 10, 30))[0] == "Favourable"  # 25% fresh
     assert outlook_rating(_outlook_stats(60, 30, 25))[0] == "Competitive"
     assert outlook_rating(_outlook_stats(80, 60, 45, senior=50))[0] == "Hard to fill"  # hot + senior
+
+
+def test_employer_name_variants_merge():
+    from app.stats import employer_key
+
+    assert employer_key("ABB") == employer_key("Abb India Limited") == employer_key("ABB Ltd.") == "abb"
+    assert employer_key("Charles Schwab") != employer_key("Charles River")  # real name words are kept
+    posts = [job(1, employer_name="ABB"), job(2, employer_name="ABB"), job(3, employer_name="Abb India Limited")]
+    facts = {p.id: PostingFacts(posting_id=p.id, relevant=True) for p in posts}
+    s = compute_stats(posts, facts, "INR", "year", set())
+    assert s["employers"]["distinct"] == 1 and s["employers"]["top"] == [("ABB", 3)]
+
+
+def test_prose_numbers_are_checked_against_facts():
+    facts = ["SQL is requested in 12 of 37 postings (32.4%).", "3 employers post 3 roles each."]
+    assert analysis.unverified_numbers(["SQL appears in 32% of 37 postings, in 2026."], facts) == []
+    assert analysis.unverified_numbers(["The top four firms each post 3 roles."], facts) == ["'four'"]
+    assert analysis.unverified_numbers(["Median pay is 9,99,000."], facts) == ["999000"]
+
+
+def test_singular_wording_for_one_posting():
+    from app.stats import fact_table, outlook_rating
+
+    s = compute_stats([job(1)], {"j1": PostingFacts(posting_id="j1", relevant=True)}, "INR", "year", set())
+    s["search_broadened"] = True
+    text = " ".join(f["fact"] for f in fact_table(s)) + " " + outlook_rating(s)[1]
+    assert "1 relevant unique posting (" in text and "1 distinct employer;" in text
+    assert "Only 1 relevant posting even" in text and "postings" not in text.split("(")[0]
+
+
+def test_model_calls_are_counted_per_run():
+    """Two runs on one server keep separate counts (keyed by the LangGraph thread_id)."""
+    from typing import TypedDict
+
+    from langchain_core.runnables import RunnableLambda
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.graph import END, START, StateGraph
+
+    from app import llm
+
+    class S(TypedDict):
+        x: int
+
+    model = llm._tracked("fake:model", RunnableLambda(lambda v: v))
+
+    def node(_):
+        model.invoke(1)  # no config passed: the thread id must still arrive
+        return {"x": 1}
+
+    g = StateGraph(S)
+    g.add_node("n", node)
+    g.add_edge(START, "n")
+    g.add_edge("n", END)
+    app = g.compile(checkpointer=MemorySaver())
+    app.invoke({"x": 0}, {"configurable": {"thread_id": "run-a"}})
+    for _ in range(2):
+        app.invoke({"x": 0}, {"configurable": {"thread_id": "run-b"}})
+    assert llm.usage_for("run-a") == {"fake:model": 1}
+    assert llm.usage_for("run-b") == {"fake:model": 2}
+    assert llm.usage_for("run-a") == {}  # cleared after reading

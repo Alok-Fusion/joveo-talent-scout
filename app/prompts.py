@@ -95,6 +95,9 @@ For EVERY posting below return one entry with its exact posting_id:
   Data Engineer building pipelines is false; for Software Engineer, QA, DevOps or IT
   support is false. Recruiter spam or unrelated roles are false. If a title says
   "Business/Data Analyst" and the duties are mostly SQL, reporting and dashboards, true.
+  Judge the MAIN work, not every tool mentioned: a Data Analyst job that also uses some
+  ML or Python is still true; it is a Data Scientist job only if building models is
+  the main work.
 - skills: up to 15 concrete skills/tools/certifications the posting asks for, in
   canonical form ("PostgreSQL" not "Postgres", "Power BI", "Excel", "AWS").
   No vague traits ("hard-working"). List each skill once.

@@ -142,6 +142,40 @@ def canonical_skill(name: str) -> str:
     return ALIASES.get(key, " ".join(name.split()))
 
 
+# Legal-form and country words that make one company look like several.
+_EMPLOYER_NOISE = {
+    "private",
+    "pvt",
+    "ltd",
+    "limited",
+    "llc",
+    "llp",
+    "inc",
+    "incorporated",
+    "corp",
+    "corporation",
+    "co",
+    "company",
+    "plc",
+    "gmbh",
+    "the",
+    "india",
+}
+
+
+def plural(n: int, word: str) -> str:
+    """'1 posting', '3 postings'."""
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+def employer_key(name: str) -> str:
+    """Merge key for employer names: "ABB", "Abb India Limited" and "ABB Ltd." -> "abb".
+    Conservative: only legal-form/country words are dropped, never real name words."""
+    words = re.sub(r"[^a-z0-9 ]+", " ", name.lower()).split()
+    core = [w for w in words if w not in _EMPLOYER_NOISE]
+    return " ".join(core or words)
+
+
 # ---------------------------------------------------------------- recompute everything
 def _pct(n: int, d: int) -> float:
     return round(100 * n / d, 1) if d else 0.0
@@ -160,7 +194,11 @@ def compute_stats(
 
     # Demand & volume
     ages = [d for p in relevant if (d := days_old(p)) is not None]
-    employers = Counter(p.employer for p in relevant)
+    # Employers: name variants merged, shown under the most common spelling.
+    emp_spellings: dict[str, Counter] = {}
+    for p in relevant:
+        emp_spellings.setdefault(employer_key(p.employer), Counter())[p.employer] += 1
+    employers = Counter({c.most_common(1)[0][0]: sum(c.values()) for c in emp_spellings.values()})
     titles = Counter(p.title for p in relevant)
 
     # Skills: counted once per posting (set of keys), variants merged by skill_key;
@@ -227,7 +265,7 @@ def fact_table(stats: dict) -> list[dict]:
     volume = {
         "key": "demand.volume",
         "n": n,
-        "fact": f"{n} relevant unique postings ({stats['postings_fetched']} fetched, "
+        "fact": f"{n} relevant unique {'posting' if n == 1 else 'postings'} ({stats['postings_fetched']} fetched, "
         f"{stats['postings_excluded_as_irrelevant']} excluded as other roles).",
     }
     if n == 0:  # nothing else can be said about an empty sample
@@ -243,7 +281,7 @@ def fact_table(stats: dict) -> list[dict]:
         {
             "key": "competition.employers",
             "n": n,
-            "fact": f"{emp['distinct']} distinct employers; top: "
+            "fact": f"{emp['distinct']} distinct {'employer' if emp['distinct'] == 1 else 'employers'}; top: "
             + ", ".join(f"{e} ({c})" for e, c in emp["top"][:5])
             + ".",
         },
@@ -319,7 +357,7 @@ def outlook_rating(stats: dict) -> tuple[str, str]:
     # A small sample from an unbroadened search only lowers confidence, not the rating.
     if s["relevant_postings"] < SCARCE_POSTINGS and s["search_broadened"]:
         return "Hard to fill", (
-            f"{'No' if s['relevant_postings'] == 0 else 'Only ' + str(s['relevant_postings'])} relevant postings "
+            f"{'No relevant postings' if s['relevant_postings'] == 0 else 'Only ' + plural(s['relevant_postings'], 'relevant posting')} "
             "even after broadening: a niche "
             "role or small market, so expect a thin candidate pool and a long search."
         )

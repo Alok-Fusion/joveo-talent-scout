@@ -32,8 +32,9 @@ def _models() -> list[BaseChatModel]:
     return models
 
 
-# Successful calls per model in this process, so a brief can say when the fallback
-# answered. Snapshot at the start of a run, diff at the end (see analysis.write_brief).
+# Successful calls per (run, model), so a brief can say when the fallback answered.
+# Keyed by the LangGraph thread_id, which LangGraph passes down to every runnable a node
+# invokes, so two runs on one server never mix their counts.
 USAGE: Counter = Counter()
 _LOCK = threading.Lock()
 
@@ -45,8 +46,9 @@ def _name(model: BaseChatModel) -> str:
 def _tracked(name: str, runnable: Runnable) -> Runnable:
     def call(x, config=None):
         out = runnable.invoke(x, config)
+        thread = ((config or {}).get("configurable") or {}).get("thread_id", "unknown")
         with _LOCK:
-            USAGE[name] += 1
+            USAGE[(thread, name)] += 1
         return out
 
     return RunnableLambda(call, name=name)
@@ -65,14 +67,14 @@ def _chain(pairs: list[tuple[BaseChatModel, Runnable]]) -> Runnable:
     return first.with_fallbacks(rest) if rest else first
 
 
-def usage_snapshot() -> dict[str, int]:
+def usage_for(thread_id: str, *, clear: bool = True) -> dict[str, int]:
+    """Model calls made by one run (thread). Cleared once read, so the counter doesn't grow."""
     with _LOCK:
-        return dict(USAGE)
-
-
-def usage_since(start: dict[str, int]) -> dict[str, int]:
-    now = usage_snapshot()
-    return {k: v - start.get(k, 0) for k, v in now.items() if v - start.get(k, 0)}
+        out = {name: c for (t, name), c in USAGE.items() if t == thread_id}
+        if clear:
+            for name in out:
+                del USAGE[(thread_id, name)]
+    return out
 
 
 def structured(schema) -> Runnable:
