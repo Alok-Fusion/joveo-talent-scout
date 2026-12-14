@@ -25,7 +25,8 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 # Replay saved jobs-API responses when the same request was made before.
 JOBS_USE_CACHE = _bool("JOBS_USE_CACHE", True)
 JOBS_CACHE_HOURS = float(os.getenv("JOBS_CACHE_HOURS", "24"))  # older cached responses are refetched
-CACHE_DIR = ROOT / ".cache" / "jobs"
+# Serverless hosts (Vercel) have a read-only project folder; only /tmp is writable there.
+CACHE_DIR = Path("/tmp/jobs-cache") if os.getenv("VERCEL") else ROOT / ".cache" / "jobs"
 
 # Agent limits, kept here so they are easy to explain and tune.
 MIN_POSTINGS = int(os.getenv("MIN_POSTINGS", "20"))  # "enough postings" threshold

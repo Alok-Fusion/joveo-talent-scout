@@ -89,8 +89,11 @@ def search(
         payload, cached = json.loads(path.read_text(encoding="utf-8")), True
     else:
         payload, cached = _request(params), False
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload), encoding="utf-8")
+        try:  # the cache only saves credits: a failed write must never fail the search
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(payload), encoding="utf-8")
+        except OSError:
+            pass
 
     data = payload.get("data") or {}
     raw_jobs = data.get("jobs", []) if isinstance(data, dict) else data  # v5 vs older shape
